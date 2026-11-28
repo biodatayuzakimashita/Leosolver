@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Question Solver</title>
+<style>
+:root{--bg:#f3f5f3;--sf:#fff;--sf2:#eaeeeb;--ink:#15201d;--mut:#5d6b66;--bd:#d9e0dc;--ac:#0e7c66;--ac2:#e2f3ee;--acink:#fff;--er:#b42318;--er2:#fdecea;--r:16px;color-scheme:light}
+:root[data-t="dark"]{--bg:#0e1514;--sf:#162120;--sf2:#1e2b29;--ink:#e8f0ed;--mut:#93a39d;--bd:#2a3a37;--ac:#3fd1a8;--ac2:#14332c;--acink:#06241d;--er:#ff8a80;--er2:#3a1a17;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+*{-webkit-tap-highlight-color:transparent}
+:focus,:focus-visible{outline:none!important}
+button{-webkit-appearance:none;appearance:none;touch-action:manipulation;user-select:none}
+textarea:focus,input:focus{border-color:var(--ac)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+.logo{font-weight:700;font-size:16px;letter-spacing:-.01em;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.logo b{width:28px;height:28px;border-radius:9px;background:var(--ac);color:var(--acink);display:grid;place-items:center;flex:none}
+.logo b svg{width:16px;height:16px}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sf);border:1px solid var(--bd)}
+.mh{font-size:14px;margin:22px 0 10px;color:var(--mut)}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;min-height:96px;position:relative;transition:transform .1s}
+.mb:active{transform:scale(.97)}
+.mb .ico{width:36px;height:36px;border-radius:11px;background:var(--ac2);color:var(--ac);display:grid;place-items:center}
+.mb b{font-size:14px}.mb .mut{font-size:12px}
+.mb .badge{position:absolute;top:12px;right:12px}
+.sh{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .22s}
+.sh.r{z-index:40}
+.sh.on{visibility:visible;pointer-events:auto;transition-delay:0s}
+.bk{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+.sh.on .bk{opacity:1}
+.pn{position:relative;width:100%;max-width:760px;margin:0 auto;max-height:90vh;max-height:90dvh;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out;will-change:transform}
+.sh.on .pn{transform:none}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--bd);font-weight:700}
+.ph .x{width:38px;height:38px}
+.pb{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.pb h1{font-size:19px}
+main{padding:16px 14px;flex:1}
+body.lock{overflow:hidden}
+h1{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin-bottom:4px}
+h2{font-size:15px;margin-bottom:8px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.grid .card{margin:0}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.mut{color:var(--mut);font-size:13px}
+.btn{min-height:46px;padding:0 16px;border-radius:13px;background:var(--sf);border:1px solid var(--bd);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px}
+.btn.p{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.btn.d{color:var(--er)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.6;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+textarea,input[type=search],select{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:13px;padding:12px;min-height:46px}
+textarea{min-height:170px;resize:vertical}
+textarea.bad{border-color:var(--er)}
+.err{color:var(--er);background:var(--er2);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-size:13px}
+.chip.on{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:600}
+label.l{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--ac2);color:var(--ac);font-weight:600}
+.badge.w{background:var(--sf2);color:var(--mut)}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}
+.it .tx{flex:1;min-width:0;text-align:left}
+.it .tt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .acts{display:flex;gap:4px}
+.it .acts button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:28px 12px;border:1px dashed var(--bd);border-radius:14px}
+.ans{background:var(--ac2);border-radius:13px;padding:12px;border:1px solid var(--ac)}
+.ans .k{font-size:12px;font-weight:700;color:var(--ac);margin-bottom:2px}
+.ans .v{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.exp{background:var(--sf2);border-radius:13px;padding:12px;margin-top:8px;border-left:4px solid var(--bd);overflow-wrap:anywhere}
+.exp .k{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.exp ol{padding-left:20px}
+.note{margin-top:8px;font-size:13px;color:var(--mut);background:var(--sf2);border-radius:10px;padding:8px 12px}
+.meter{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.qh{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.qq{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ld{text-align:center;padding:40px 12px}
+.sp{width:38px;height:38px;border-radius:50%;border:4px solid var(--sf2);border-top-color:var(--ac);margin:0 auto 14px;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--bd);border-radius:var(--r);background:var(--sf);color:var(--ink);padding:18px;width:min(320px,90vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog p{margin-bottom:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.kv:last-child{border:0}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo"><b id="lg"></b><span>AI Solver for Student like Ayik</span></div>
+  <button class="ib" id="thBtn" aria-label="Ganti tema"></button>
+</header>
+<main>
+<section id="p-solver">
+  <h1 data-i="solverT"></h1><p class="sub" data-i="solverS"></p>
+  <div class="card">
+    <textarea id="qIn" data-ph="ph" spellcheck="false"></textarea>
+    <div id="qErr"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" id="ex"></button>
+      <button class="btn sm d" id="clr"></button>
+    </div>
+    <label class="l" data-i="type"></label><div class="chips" id="types"></div>
+    <label class="l" data-i="mode"></label><div class="chips" id="modes"></div>
+    <label class="l" data-i="alang"></label><div class="chips" id="alangs"></div>
+    <button class="btn p" id="go" style="width:100%;margin-top:18px"></button>
+  </div>
+</section>
+<h2 class="mh" data-i="menu"></h2><div class="mg" id="menu"></div>
+<p class="mut" id="stMain" style="text-align:center;margin-top:18px"></p>
+</main>
+</div>
+<div class="sh" id="sh-dash"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="dash"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb" id="p-dash"></div></div></div>
+<div class="sh" id="sh-hist"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="hist"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><p class="sub" data-i="histS"></p><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input type="search" id="hQ" data-ph="search"><button class="btn d" id="hClr" data-i="clearAll"></button></div><div class="list" id="hList"></div></div></div></div>
+<div class="sh" id="sh-saved"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="savT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><p class="sub" data-i="savS"></p><input type="search" id="sQ" data-ph="search" style="margin-bottom:10px"><div class="list" id="sList"></div></div></div></div>
+<div class="sh" id="sh-set"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="set"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><div class="card"><label class="l" style="margin-top:0" data-i="theme"></label><div class="chips" id="sTheme"></div><label class="l" data-i="uilang"></label><div class="chips" id="sLang"></div><label class="l" data-i="defFmt"></label><div class="chips" id="sFmt"></div><label class="l" data-i="defDet"></label><div class="chips" id="sDet"></div></div><div class="card"><h2 data-i="about"></h2><p class="mut" data-i="aboutTx"></p><div class="kv"><span data-i="ver"></span><b id="verTx"></b></div><div class="kv"><span data-i="stack"></span><b>HTML · CSS · JS · Cloudflare Workers · Gemini</b></div><div class="kv"><span data-i="ai"></span><b id="stSet"></b></div></div></div></div></div>
+<div class="sh r" id="sh-result"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="resT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb" id="p-result"></div></div></div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><p id="dlgTx"></p><div class="row"><button class="btn" id="dNo"></button><button class="btn p" id="dYes"></button></div></dialog>
+
+<script>
+"use strict";
+/* ============ Config (backend nanti: isi API_URL ke Cloudflare Worker; JANGAN simpan API key di sini) ============ */
+const WORKER_BASE = "https://leosolver-api.fanduepop.workers.dev"; // <-- ganti dengan URL Worker (tanpa / di akhir). JANGAN simpan API key di sini
+const API_URL = WORKER_BASE + "/api/solve";
+const HEALTH_URL = WORKER_BASE + "/api/health";
+const DEMO_MODE = false; // true = pakai simulasi lokal (mockSolve), hanya untuk demo tampilan. Jawaban diberi label simulasi.
+const MAX_QUESTIONS = 10; // batas soal per analisis (menjaga kuota gratis)
+const VERSION = "0.2.0";
+
+/* ============ i18n ============ */
+const T = {
+id:{menu:"Menu",dashSub:"Ringkasan & status AI",setSub:"Tema, bahasa, format",dash:"Dashboard",solver:"AI Solver",hist:"Riwayat",saved:"Tersimpan",set:"Pengaturan",
+ hi:"Halo, siap belajar?",hiS:"Masukkan soal, lalu lihat jawaban dan pembahasannya.",
+ st1:"Soal dianalisis",st2:"Jawaban tersimpan",last:"Aktivitas terakhir",none:"Belum ada aktivitas. Mulai dari AI Solver.",
+ start:"Mulai analisis soal",status:"Status AI",statusTx:"Mode prototipe: jawaban memakai data simulasi, AI belum terhubung.",
+ quota:"Kuota AI",quotaTx:"Tersedia setelah backend terhubung.",
+ solverT:"AI Solver",solverS:"Ketik atau tempel soal. Bisa lebih dari satu soal sekaligus.",
+ ph:"Contoh:\nSOAL 1:\nApa fungsi utama fotosintesis?\nA. Menghasilkan energi cahaya\nB. Menghasilkan makanan bagi tumbuhan\nC. Menyerap oksigen\nD. Menghasilkan nitrogen\nE. Menghasilkan karbon dioksida\n\nSOAL 2:\nBerapa hasil dari 15 × 8?",
+ ex:"Isi contoh",clr:"Hapus input",type:"Jenis soal",mode:"Format jawaban",alang:"Bahasa jawaban",
+ go:"Analisis Soal",empty:"Soal masih kosong. Ketik atau tempel soal terlebih dahulu.",
+ t_auto:"Auto Detect",t_mc:"Pilihan ganda A–E",t_mcx:"Pilihan ganda kompleks",t_tf:"Benar/Salah",t_short:"Isian singkat",t_essay:"Uraian/Esai",t_match:"Menjodohkan",t_math:"Matematika",t_gen:"Pertanyaan umum",
+ m_short:"Jawaban singkat",m_explain:"Dengan penjelasan",m_deep:"Pembahasan mendalam",m_steps:"Langkah penyelesaian",
+ l_id:"Bahasa Indonesia",l_en:"English",
+ p1:"Membaca soal…",p2:"Mengenali jenis soal…",p3:"Menyusun jawaban…",simNote:"Ini hasil simulasi untuk prototipe.",
+ resT:"Hasil analisis",q:"Soal",ans:"Jawaban utama",correct:"Pilihan benar",expl:"Penjelasan",steps:"Langkah penyelesaian",conf:"Keyakinan AI",
+ cpA:"Copy Answer",cpE:"Copy Explanation",cpAll:"Copy All",save:"Save Answer",saved2:"Tersimpan",again:"Analyze Again",back:"Back to Solver",
+ copied:"Tersalin",copyFail:"Gagal menyalin. Salin manual.",savedOk:"Jawaban disimpan",delOk:"Dihapus",
+ histT:"Riwayat",histS:"Analisis sebelumnya tersimpan di perangkat ini.",savT:"Jawaban tersimpan",savS:"Hasil yang kamu simpan.",
+ search:"Cari…",clearAll:"Hapus semua",emptyH:"Riwayat kosong.",emptyS:"Belum ada jawaban tersimpan. Simpan dari halaman hasil.",
+ confirmAll:"Hapus seluruh riwayat? Tindakan ini tidak bisa dibatalkan.",no:"Batal",yes:"Hapus",
+ setT:"Pengaturan",theme:"Tema",uilang:"Bahasa antarmuka",defFmt:"Format jawaban default",defDet:"Detail penjelasan default",
+ th_auto:"Otomatis",th_light:"Terang",th_dark:"Gelap",d_norm:"Standar",
+ about:"Tentang",aboutTx:"AI Question Solver membantu memahami dan menyelesaikan soal. Hanya menerima soal yang kamu ketik atau tempel.",
+ ver:"Versi",stack:"Teknologi",ai:"Status AI",aiOff:"Belum terhubung",aiOn:"Terhubung",aiDemo:"Mode demo",
+ statusOff:"Backend AI belum terhubung. Periksa koneksi internet atau URL backend di file HTML.",statusOn:"AI terhubung. Jawaban dibuat oleh Gemini melalui backend Leosolver.",statusDemo:"Mode demo: jawaban memakai data simulasi, bukan AI sungguhan.",quotaOn:"Memakai kuota gratis Gemini. Jika habis, tunggu beberapa saat lalu coba lagi.",
+ errCfg:"URL backend belum diatur. Isi WORKER_BASE di file HTML dengan URL Worker.",errNet:"Tidak bisa terhubung ke backend. Periksa koneksi internet lalu coba lagi.",errTimeout:"Backend terlalu lama merespons. Coba lagi.",errHttp:"Backend mengembalikan error",errBad:"Respons backend tidak sesuai format. Coba lagi.",errMany:"Terlalu banyak soal sekaligus (maksimal 10). Kurangi jumlah soal.",prog:"Soal",
+ qn:"soal",view:"Lihat",copy:"Salin",del:"Hapus",amb:"Soal sangat singkat atau tidak lengkap; jawaban bisa kurang tepat.",
+ noOpt:"Pilihan jawaban tidak ditemukan; periksa format soal.",deepNote:"Verifikasi ulang dengan sumber resmi sebelum dipakai.",
+ aText:"Jawaban simulasi",eText:"Penjelasan simulasi: jawaban dipilih dari pola soal untuk mendemonstrasikan tampilan. Setelah backend terhubung, penjelasan akan berasal dari AI.",
+ mathE:"Operasi dihitung langsung dari ekspresi pada soal.",stp1:"Baca soal dan tentukan yang ditanyakan.",stp2:"Kenali data atau pilihan yang tersedia.",stp3:"Terapkan konsep yang sesuai.",stp4:"Periksa kembali hasil."},
+en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",dash:"Dashboard",solver:"AI Solver",hist:"History",saved:"Saved",set:"Settings",
+ hi:"Hello, ready to study?",hiS:"Enter a question, then see the answer and explanation.",
+ st1:"Questions analyzed",st2:"Saved answers",last:"Recent activity",none:"No activity yet. Start from AI Solver.",
+ start:"Start analyzing",status:"AI status",statusTx:"Prototype mode: answers use simulated data, AI is not connected.",
+ quota:"AI quota",quotaTx:"Available once the backend is connected.",
+ solverT:"AI Solver",solverS:"Type or paste questions. Several questions at once are supported.",
+ ph:"Example:\nQUESTION 1:\nWhat is the main function of photosynthesis?\nA. Produce light energy\nB. Produce food for plants\nC. Absorb oxygen\nD. Produce nitrogen\nE. Produce carbon dioxide\n\nQUESTION 2:\nWhat is 15 × 8?",
+ ex:"Fill example",clr:"Clear input",type:"Question type",mode:"Answer format",alang:"Answer language",
+ go:"Analyze Question",empty:"The question is empty. Type or paste a question first.",
+ t_auto:"Auto Detect",t_mc:"Multiple choice A–E",t_mcx:"Complex multiple choice",t_tf:"True/False",t_short:"Short answer",t_essay:"Essay",t_match:"Matching",t_math:"Math",t_gen:"General question",
+ m_short:"Short answer",m_explain:"With explanation",m_deep:"In-depth",m_steps:"Step by step",
+ l_id:"Bahasa Indonesia",l_en:"English",
+ p1:"Reading the question…",p2:"Detecting question type…",p3:"Preparing the answer…",simNote:"This is a simulated result for the prototype.",
+ resT:"Analysis result",q:"Question",ans:"Main answer",correct:"Correct option",expl:"Explanation",steps:"Solution steps",conf:"AI confidence",
+ cpA:"Copy Answer",cpE:"Copy Explanation",cpAll:"Copy All",save:"Save Answer",saved2:"Saved",again:"Analyze Again",back:"Back to Solver",
+ copied:"Copied",copyFail:"Copy failed. Copy manually.",savedOk:"Answer saved",delOk:"Deleted",
+ histT:"History",histS:"Previous analyses are stored on this device.",savT:"Saved answers",savS:"Results you saved.",
+ search:"Search…",clearAll:"Clear all",emptyH:"History is empty.",emptyS:"No saved answers yet. Save from the result page.",
+ confirmAll:"Delete all history? This cannot be undone.",no:"Cancel",yes:"Delete",
+ setT:"Settings",theme:"Theme",uilang:"Interface language",defFmt:"Default answer format",defDet:"Default explanation detail",
+ th_auto:"Auto",th_light:"Light",th_dark:"Dark",d_norm:"Standard",
+ about:"About",aboutTx:"AI Question Solver helps you understand and solve questions. It only accepts questions you type or paste.",
+ ver:"Version",stack:"Stack",ai:"AI status",aiOff:"Not connected",aiOn:"Connected",aiDemo:"Demo mode",
+ statusOff:"AI backend is not connected. Check your internet connection or the backend URL in the HTML file.",statusOn:"AI connected. Answers are generated by Gemini through the Leosolver backend.",statusDemo:"Demo mode: answers use simulated data, not a real AI.",quotaOn:"Uses the free Gemini quota. If exhausted, wait a moment and try again.",
+ errCfg:"Backend URL is not set. Fill WORKER_BASE in the HTML file with your Worker URL.",errNet:"Cannot reach the backend. Check your internet connection and try again.",errTimeout:"The backend took too long to respond. Try again.",errHttp:"Backend returned an error",errBad:"Backend response has an unexpected format. Try again.",errMany:"Too many questions at once (max 10). Please reduce the number.",prog:"Question",
+ qn:"questions",view:"View",copy:"Copy",del:"Delete",amb:"The question is very short or incomplete; the answer may be inaccurate.",
+ noOpt:"No answer options found; check the question format.",deepNote:"Verify with official sources before relying on it.",
+ aText:"Simulated answer",eText:"Simulated explanation: the answer is picked from the question pattern to demonstrate the layout. Once the backend is connected, explanations will come from the AI.",
+ mathE:"The operation is computed directly from the expression in the question.",stp1:"Read the question and identify what is asked.",stp2:"Identify the given data or options.",stp3:"Apply the relevant concept.",stp4:"Double-check the result."}};
+
+/* ============ Storage & state ============ */
+const store={
+  get(k,d){try{const v=localStorage.getItem("aqs."+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("aqs."+k,JSON.stringify(v))}catch(e){}}
+};
+const S=Object.assign({theme:"auto",lang:"id",fmt:"explain",det:"norm"},store.get("settings",{}));
+let history=store.get("history",[]), savedList=store.get("saved",[]);
+let aiState=DEMO_MODE?"demo":"off"; // off | on | demo
+const aiLabel=()=>t(aiState==="on"?"aiOn":aiState==="demo"?"aiDemo":"aiOff");
+const aiText=()=>t(aiState==="on"?"statusOn":aiState==="demo"?"statusDemo":"statusOff");
+const ui={page:"dash",type:"auto",mode:null,alang:S.lang,current:null};
+const t=k=>(T[S.lang]&&T[S.lang][k])||k;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const defMode=()=>S.fmt==="short"?"short":(S.det==="norm"?"explain":S.det);
+ui.mode=defMode();
+
+const P={x:"M6 6l12 12M18 6L6 18",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",mark:"M6 4h12v17l-6-4-6 4z",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z",sun:"M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",moon:"M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+
+/* ============ Layer AI (terpisah dari UI) ============ */
+function detectType(q){
+  if(/^\s*[A-E][.)]\s/im.test(q)&&(q.match(/^\s*[A-E][.)]\s/gim)||[]).length>=3)return "mc";
+  if(/benar\s*(atau|\/)\s*salah|true\s*(or|\/)\s*false/i.test(q))return "tf";
+  if(/jodohkan|pasangkan|match/i.test(q))return "match";
+  if(/\d\s*[+\-×x*÷\/]\s*\d/.test(q))return "math";
+  if(/_{3,}|\.{4,}/.test(q))return "short";
+  if(/jelaskan|uraikan|mengapa|explain|why/i.test(q))return "essay";
+  return "gen";
+}
+function parseOptions(q){const o=[];q.split("\n").forEach(l=>{const m=l.match(/^\s*([A-E])[.)]\s*(.+)/i);if(m)o.push({k:m[1].toUpperCase(),v:m[2].trim()})});return o}
+function hash(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function calc(q){
+  const m=q.match(/[\d.,()+\-*/×÷x\s]{3,}/g);if(!m)return null;
+  const e=m.sort((a,b)=>b.length-a.length)[0].replace(/×|x/gi,"*").replace(/÷/g,"/").replace(/,/g,".").trim();
+  if(!/^[\d.()+\-*/\s]+$/.test(e)||!/\d\s*[+\-*/]\s*\d/.test(e))return null;
+  try{const v=Function('"use strict";return ('+e+')')();return isFinite(v)?{expr:e,val:+v.toFixed(6)}:null}catch(x){return null}
+}
+/* Simulasi AI. Ganti isi fungsi ini dengan fetch ke backend nanti. */
+async function mockSolve(q,o){
+  await new Promise(r=>setTimeout(r,600));
+  const type=o.type==="auto"?detectType(q):o.type, L=o.alang;
+  const tr=k=>T[L][k];
+  const r={question:q,type,lang:L,answer:"",correct:"",explanation:"",steps:[],confidence:70,note:""};
+  const opts=parseOptions(q);
+  if(type==="math"||calc(q)&&type==="auto"){
+    const c=calc(q);
+    if(c){r.answer=String(c.val);r.explanation=tr("mathE")+" "+c.expr+" = "+c.val;r.steps=[c.expr,"= "+c.val];r.confidence=96;}
+  }
+  if(!r.answer){
+    if(opts.length){const p=opts[hash(q)%opts.length];r.correct=p.k;r.answer=p.k+". "+p.v;r.confidence=58+hash(q)%25;}
+    else if(type==="tf"){r.answer=hash(q)%2?(L==="id"?"Benar":"True"):(L==="id"?"Salah":"False");r.confidence=60;}
+    else{r.answer=tr("aText");r.confidence=52;}
+    r.explanation=tr("eText");
+    r.steps=[tr("stp1"),tr("stp2"),tr("stp3"),tr("stp4")];
+  }
+  if(q.trim().length<15)r.note=tr("amb");
+  else if((type==="mc"||type==="mcx")&&!opts.length)r.note=tr("noOpt");
+  if(o.mode==="deep")r.note=(r.note?r.note+" ":"")+tr("deepNote");
+  r.note=(r.note?r.note+" ":"")+tr("simNote");
+  return r;
+}
+function apiConfigured(){return typeof API_URL==="string"&&/^https:\/\//.test(API_URL)&&!/GANTI|YOUR-/i.test(API_URL)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function analyzeQuestion(q,o){
+  if(DEMO_MODE)return mockSolve(q,o); // demo eksplisit; hasilnya diberi catatan simulasi
+  if(!apiConfigured())throw new Error(t("errCfg"));
+  for(let attempt=0;attempt<2;attempt++){
+    const ctrl=new AbortController(),to=setTimeout(()=>ctrl.abort(),40000);
+    let res;
+    try{res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,options:o}),signal:ctrl.signal})}
+    catch(e){throw new Error(e&&e.name==="AbortError"?t("errTimeout"):t("errNet"))}
+    finally{clearTimeout(to)}
+    let data=null;try{data=await res.json()}catch(e){}
+    if(res.status===429&&attempt===0){await sleep(8000);continue} // coba sekali lagi jika kena batas kecepatan
+    if(!res.ok)throw new Error((data&&data.message)||t("errHttp")+" ("+res.status+")");
+    if(!data||typeof data.answer!=="string"||!Array.isArray(data.steps)||typeof data.confidence!=="number")throw new Error(t("errBad"));
+    data.question=q;data.lang=o.alang; // pastikan bentuk sama dengan hasil mockSolve
+    return data;
+  }
+}
+function splitQuestions(text){
+  const x=text.trim();
+  if(/(SOAL|QUESTION)\s*\d+\s*:/i.test(x))return x.split(/(?:SOAL|QUESTION)\s*\d+\s*:/i).map(s=>s.trim()).filter(Boolean);
+  const p=x.split(/(?=^\s*\d+[.)]\s)/m).map(s=>s.trim()).filter(Boolean);
+  return p.length>1?p:[x];
+}
+async function processMultipleQuestions(text,o){
+  const qs=splitQuestions(text),out=[];
+  if(qs.length>MAX_QUESTIONS)throw new Error(t("errMany"));
+  for(let i=0;i<qs.length;i++){
+    ui.prog=qs.length>1?(i+1)+"/"+qs.length:"";
+    const e=$("#pr");if(e&&ui.prog)e.textContent=t("p3")+" ("+t("prog")+" "+ui.prog+")";
+    out.push(await analyzeQuestion(qs[i],o));
+  }
+  ui.prog="";
+  return out;
+}
+
+/* ============ Aksi (history, saved, copy) ============ */
+function loadHistory(){history=store.get("history",[]);return history}
+function persist(){store.set("history",history);store.set("saved",savedList);store.set("settings",S)}
+function plain(rec,part){
+  return rec.results.map((r,i)=>{
+    const n=rec.results.length>1?(i+1)+". ":"";
+    const a=n+r.answer, e=r.explanation+(r.steps.length&&rec.mode!=="short"?"\n"+r.steps.map((s,j)=>(j+1)+". "+s).join("\n"):"");
+    return part==="a"?a:part==="e"?n+e:n+r.question.split("\n")[0]+"\n"+t("ans")+": "+a+"\n"+t("expl")+": "+e;
+  }).join("\n\n");
+}
+async function copyText(txt){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return toast(t("copied"))}}catch(e){}
+  const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();toast(ok?t("copied"):t("copyFail"));
+}
+function copyAnswer(rec,part){copyText(plain(rec,part))}
+function saveAnswer(rec){
+  if(savedList.some(s=>s.id===rec.id))return;
+  savedList.unshift(rec);persist();toast(t("savedOk"));renderResult();renderMenu();renderList("s");
+}
+let tm;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("on"),1800)}
+function ask(msg,fn){$("#dlgTx").textContent=msg;$("#dNo").textContent=t("no");$("#dYes").textContent=t("yes");$("#dYes").onclick=()=>{$("#dlg").close();fn()};$("#dlg").showModal()}
+const fmtDate=ts=>new Date(ts).toLocaleString(S.lang==="id"?"id-ID":"en-US",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const mLabel=m=>t("m_"+m);
+
+/* ============ Render ============ */
+function applyTheme(){
+  const dark=S.theme==="dark"||(S.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.t=dark?"dark":"light";
+  $("#thBtn").innerHTML=ic(dark?"sun":"moon");
+}
+function chips(el,items,cur,fn){
+  el.innerHTML=items.map(([k,l])=>`<button class="chip${k===cur?" on":""}" data-k="${k}">${esc(l)}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("[data-k]");if(b)fn(b.dataset.k)};
+}
+function renderMenu(){
+  const d=[["dash","home",t("dash"),t("dashSub")],["hist","clock",t("hist"),history.length],["saved","mark",t("saved"),savedList.length],["set","gear",t("set"),t("setSub")]];
+  $("#menu").innerHTML=d.map(([k,i,l,v])=>`<button class="mb" data-sheet="${k}"><span class="ico">${ic(i)}</span><b>${l}</b>${typeof v==="number"?`<span class="badge">${v}</span>`:`<span class="mut">${v}</span>`}</button>`).join("");
+}
+function renderStatic(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $("#ex").textContent=t("ex");$("#clr").textContent=t("clr");$("#go").textContent=t("go");
+  $("#thBtn").setAttribute("aria-label",t("theme"));
+  $("#stMain").textContent=aiText();$("#stSet").textContent=aiLabel();$("#verTx").textContent=VERSION;
+  renderMenu();renderSolverChips();renderSettings();
+}
+function renderSolverChips(){
+  const tp=["auto","mc","mcx","tf","short","essay","match","math","gen"].map(k=>[k,t("t_"+k)]);
+  chips($("#types"),tp,ui.type,k=>{ui.type=k;renderSolverChips()});
+  chips($("#modes"),["short","explain","deep","steps"].map(k=>[k,t("m_"+k)]),ui.mode,k=>{ui.mode=k;renderSolverChips()});
+  chips($("#alangs"),[["id",t("l_id")],["en",t("l_en")]],ui.alang,k=>{ui.alang=k;renderSolverChips()});
+}
+function renderSettings(){
+  chips($("#sTheme"),[["auto",t("th_auto")],["light",t("th_light")],["dark",t("th_dark")]],S.theme,k=>{S.theme=k;persist();applyTheme();renderSettings()});
+  chips($("#sLang"),[["id","Bahasa Indonesia"],["en","English"]],S.lang,k=>{S.lang=k;ui.alang=k;persist();renderAll()});
+  chips($("#sFmt"),[["short",t("m_short")],["explain",t("m_explain")]],S.fmt,k=>{S.fmt=k;ui.mode=defMode();persist();renderSettings();renderSolverChips()});
+  chips($("#sDet"),[["norm",t("d_norm")],["deep",t("m_deep")],["steps",t("m_steps")]],S.det,k=>{S.det=k;ui.mode=defMode();persist();renderSettings();renderSolverChips()});
+}
+function renderDash(){
+  const total=history.reduce((n,h)=>n+h.results.length,0);
+  const last=history.slice(0,3);
+  $("#p-dash").innerHTML=`<h1>${t("hi")}</h1><p class="sub">${t("hiS")}</p>
+  <div class="grid"><div class="card"><div class="big">${total}</div><div class="mut">${t("st1")}</div></div>
+  <div class="card"><div class="big">${savedList.length}</div><div class="mut">${t("st2")}</div></div></div>
+  <button class="btn p" data-go="solver" style="width:100%;margin-bottom:12px">${ic("spark")}${t("start")}</button>
+  <div class="card"><h2>${t("last")}</h2>${last.length?`<div class="list">${last.map(h=>itemHtml(h,"h",false)).join("")}</div>`:`<p class="mut">${t("none")}</p>`}</div>
+  <div class="card"><h2>${t("status")} <span class="badge${aiState==="on"?"":" w"}">${aiLabel()}</span></h2><p class="mut">${aiText()}</p></div>
+  <div class="card"><h2>${t("quota")}</h2><p class="mut">${aiState==="on"?t("quotaOn"):t("quotaTx")}</p></div>`;
+}
+function itemHtml(rec,src,acts=true){
+  const first=rec.results[0]?rec.results[0].question.split("\n")[0]:"";
+  const n=rec.results.length;
+  return `<div class="it"><button class="tx" data-open="${src}:${rec.id}"><div class="tt">${esc(first)}</div>
+  <div class="mut">${fmtDate(rec.ts)} · ${n} ${t("qn")} · ${mLabel(rec.mode)}</div></button>
+  ${acts?`<div class="acts"><button data-open="${src}:${rec.id}" aria-label="${t("view")}">${ic("eye")}</button>
+  ${src==="s"?`<button data-cp="${rec.id}" aria-label="${t("copy")}">${ic("copy")}</button>`:""}
+  <button data-del="${src}:${rec.id}" aria-label="${t("del")}">${ic("trash")}</button></div>`:""}</div>`;
+}
+function renderList(src){
+  const arr=src==="h"?history:savedList, q=($(src==="h"?"#hQ":"#sQ").value||"").toLowerCase().trim();
+  const f=arr.filter(r=>!q||r.results.some(x=>(x.question+" "+x.answer).toLowerCase().includes(q)));
+  $(src==="h"?"#hList":"#sList").innerHTML=f.length?f.map(r=>itemHtml(r,src)).join(""):`<div class="empty">${t(src==="h"?"emptyH":"emptyS")}</div>`;
+}
+function renderResult(){
+  const rec=ui.current;if(!rec)return;
+  const isSaved=savedList.some(s=>s.id===rec.id), m=rec.mode;
+  const cards=rec.results.map((r,i)=>`<div class="card"><div class="qh"><span class="badge">${rec.results.length>1?t("q")+" "+(i+1):t("q")}</span><span class="badge w">${t("t_"+r.type)}</span></div>
+  <div class="qq">${esc(r.question)}</div>
+  <div class="ans"><div class="k">${r.correct?t("correct")+": "+r.correct:t("ans")}</div><div class="v">${esc(r.answer)}</div></div>
+  ${m!=="short"&&m!=="steps"?`<div class="exp"><div class="k">${t("expl")}</div>${esc(r.explanation)}</div>`:""}
+  ${m==="steps"||m==="deep"?`<div class="exp"><div class="k">${t("steps")}</div><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
+  <div class="mut" style="margin-top:10px">${t("conf")}: ${r.confidence}%</div><div class="meter"><i style="width:${r.confidence}%"></i></div>
+  ${r.note?`<div class="note">${esc(r.note)}</div>`:""}</div>`).join("");
+  $("#p-result").innerHTML=`<p class="sub">${mLabel(m)} · ${fmtDate(rec.ts)}</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn sm" data-a="cpA">${ic("copy")}${t("cpA")}</button><button class="btn sm" data-a="cpE">${t("cpE")}</button><button class="btn sm" data-a="cpAll">${t("cpAll")}</button></div>
+  ${cards}
+  <div class="row"><button class="btn p" data-a="save" ${isSaved?"disabled":""}>${ic("mark")}${isSaved?t("saved2"):t("save")}</button><button class="btn" data-a="again">${t("again")}</button><button class="btn" data-a="back">${t("back")}</button></div>`;
+}
+function renderAll(){renderStatic();renderDash();renderList("h");renderList("s");if(ui.current)renderResult();applyTheme()}
+
+/* ============ Navigasi & analisis ============ */
+const stack=[];
+function openSheet(id){
+  if(stack.includes(id))return;
+  if(id==="sh-dash")renderDash();if(id==="sh-hist")renderList("h");if(id==="sh-saved")renderList("s");
+  stack.push(id);document.getElementById(id).classList.add("on");document.body.classList.add("lock");
+}
+function closeSheet(id){
+  const i=stack.indexOf(id);if(i<0)return;stack.splice(i,1);
+  document.getElementById(id).classList.remove("on");if(!stack.length)document.body.classList.remove("lock");
+}
+function closeTop(){if(stack.length)closeSheet(stack[stack.length-1])}
+function closeAll(){[...stack].forEach(closeSheet)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTop()});
+async function run(text,mode,alang,type){
+  const opts={mode,alang,type};
+  $("#p-result").innerHTML=`<div class="ld"><div class="sp"></div><b id="pr">${t("p1")}</b></div>`;openSheet("sh-result");
+  const steps=["p1","p2","p3"];let i=0;ui.prog="";const iv=setInterval(()=>{i=Math.min(i+1,2);const e=$("#pr");if(e)e.textContent=ui.prog?t("p3")+" ("+t("prog")+" "+ui.prog+")":t(steps[i])},700);
+  try{
+    const results=await processMultipleQuestions(text,opts);
+    const rec={id:uid(),ts:Date.now(),input:text,mode,alang,type,results};
+    history.unshift(rec);history=history.slice(0,50);persist();ui.current=rec;renderResult();renderMenu();renderList("h");
+  }catch(e){
+    $("#p-result").innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn" data-a="back" style="margin-top:10px">${t("back")}</button>`;
+  }finally{clearInterval(iv);ui.prog=""}
+}
+function analyze(){
+  const v=$("#qIn").value;
+  if(!v.trim()){$("#qErr").innerHTML=`<div class="err" role="alert">${t("empty")}</div>`;$("#qIn").classList.add("bad");$("#qIn").focus();return}
+  $("#qErr").innerHTML="";$("#qIn").classList.remove("bad");
+  run(v,ui.mode,ui.alang,ui.type);
+}
+function find(key){const[s,id]=key.split(":");return (s==="h"?history:savedList).find(r=>r.id===id)}
+
+document.addEventListener("click",e=>{
+  const mb=e.target.closest("[data-sheet]");if(mb)return openSheet("sh-"+mb.dataset.sheet);
+  const cl=e.target.closest("[data-close]");if(cl)return closeSheet(cl.closest(".sh").id);
+  if(e.target.closest("[data-go]")){closeAll();window.scrollTo(0,0);$("#qIn").focus({preventScroll:true});return}
+  const o=e.target.closest("[data-open]");if(o){const r=find(o.dataset.open);if(r){ui.current=r;renderResult();openSheet("sh-result")}return}
+  const c=e.target.closest("[data-cp]");if(c){const r=savedList.find(x=>x.id===c.dataset.cp);if(r)copyAnswer(r,"all");return}
+  const d=e.target.closest("[data-del]");if(d){const[s,id]=d.dataset.del.split(":");
+    if(s==="h")history=history.filter(r=>r.id!==id);else savedList=savedList.filter(r=>r.id!==id);
+    persist();renderList(s);renderMenu();toast(t("delOk"));return}
+  const a=e.target.closest("[data-a]");if(!a)return;const rec=ui.current;
+  switch(a.dataset.a){
+    case"cpA":copyAnswer(rec,"a");break;case"cpE":copyAnswer(rec,"e");break;case"cpAll":copyAnswer(rec,"all");break;
+    case"save":saveAnswer(rec);break;
+    case"again":run(rec.input,rec.mode,rec.alang,rec.type);break;
+    case"back":$("#qIn").value=rec?rec.input:"";closeAll();window.scrollTo(0,0);break;
+  }
+});
+$("#go").onclick=analyze;
+$("#clr").onclick=()=>{$("#qIn").value="";$("#qErr").innerHTML="";$("#qIn").classList.remove("bad");$("#qIn").focus()};
+$("#ex").onclick=()=>{$("#qIn").value=t("ph").replace(/^[^\n]*\n/,"");$("#qErr").innerHTML=""};
+$("#qIn").addEventListener("input",()=>{if($("#qIn").value.trim()){$("#qErr").innerHTML="";$("#qIn").classList.remove("bad")}});
+$("#thBtn").onclick=()=>{S.theme=document.documentElement.dataset.t==="dark"?"light":"dark";persist();applyTheme();renderSettings()};
+$("#hQ").oninput=()=>renderList("h");$("#sQ").oninput=()=>renderList("s");
+$("#hClr").onclick=()=>{if(history.length)ask(t("confirmAll"),()=>{history=[];persist();renderList("h");renderMenu();toast(t("delOk"))})};
+$("#dNo").onclick=()=>$("#dlg").close();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
+
+async function checkBackend(){
+  if(DEMO_MODE){aiState="demo";return}
+  if(!apiConfigured()){aiState="off";return}
+  const ctrl=new AbortController(),to=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const r=await fetch(HEALTH_URL,{signal:ctrl.signal});const d=await r.json();
+    aiState=(r.ok&&d&&d.ok&&d.keyConfigured!==false)?"on":"off";
+  }catch(e){aiState="off"}
+  finally{clearTimeout(to)}
+  renderStatic();renderDash();
+}
+$("#lg").innerHTML=ic("spark");
+loadHistory();document.querySelectorAll(".x").forEach(b=>b.innerHTML=ic("x"));renderAll();checkBackend();
+</script>
+</body>
+</html>
