@@ -5,29 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI Question Solver</title>
 <style>
-:root{--bg:#f3f5f3;--sf:#fff;--sf2:#eaeeeb;--ink:#15201d;--mut:#5d6b66;--bd:#d9e0dc;--ac:#0e7c66;--ac2:#e2f3ee;--acink:#fff;--er:#b42318;--er2:#fdecea;--r:16px;color-scheme:light}
-:root[data-t="dark"]{--bg:#0e1514;--sf:#162120;--sf2:#1e2b29;--ink:#e8f0ed;--mut:#93a39d;--bd:#2a3a37;--ac:#3fd1a8;--ac2:#14332c;--acink:#06241d;--er:#ff8a80;--er2:#3a1a17;color-scheme:dark}
+:root{--bg:#f5f4fb;--sf:#fff;--sf2:#edebf8;--ink:#1d1b2f;--mut:#615f7c;--bd:#dedbef;--ac:#6a4fd1;--ac2:#ece8fb;--acink:#fff;--bl:#2f7fc4;--bl2:#e4f0fb;--pl:#b0549f;--er:#b42318;--er2:#fdecea;--r:16px;color-scheme:light}
+:root[data-t="dark"]{--bg:#16151f;--sf:#1f1e2c;--sf2:#2a2939;--ink:#ecebf7;--mut:#a5a3bf;--bd:#37354c;--ac:#a995f4;--ac2:#2b2648;--acink:#171229;--bl:#7ab8ee;--bl2:#18293b;--pl:#e08ad0;--er:#ff8a80;--er2:#3a1a17;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 *{-webkit-tap-highlight-color:transparent}
-:focus,:focus-visible{outline:none!important}
+:focus{outline:none!important}
+:focus-visible:not(textarea):not(input):not(select){outline:1px solid var(--mut)!important;outline-offset:2px}
 button{-webkit-appearance:none;appearance:none;touch-action:manipulation;user-select:none}
-textarea:focus,input:focus{border-color:var(--ac)}
+textarea:focus,input:focus,select:focus{border-color:var(--ac)}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .app{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
 .logo{font-weight:700;font-size:16px;letter-spacing:-.01em;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
-.logo b{width:28px;height:28px;border-radius:9px;background:var(--ac);color:var(--acink);display:grid;place-items:center;flex:none}
+.logo b{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--pl));color:var(--acink);display:grid;place-items:center;flex:none}
 .logo b svg{width:16px;height:16px}
 .ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sf);border:1px solid var(--bd)}
 .mh{font-size:14px;margin:22px 0 10px;color:var(--mut)}
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;min-height:96px;position:relative;transition:transform .1s}
 .mb:active{transform:scale(.97)}
-.mb .ico{width:36px;height:36px;border-radius:11px;background:var(--ac2);color:var(--ac);display:grid;place-items:center}
+.mb .ico{width:36px;height:36px;border-radius:11px;background:var(--ac2);color:var(--ac);display:grid;place-items:center;flex:none}
+.mb:nth-child(3) .ico{background:var(--bl2);color:var(--bl)}
+.mb:nth-child(4) .ico{background:var(--sf2);color:var(--pl)}
+.mb.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:72px}
+.mb.wide .mut{margin-left:auto;text-align:right}
+.mb.tr .ico{background:linear-gradient(135deg,var(--ac),var(--pl));color:var(--acink)}
 .mb b{font-size:14px}.mb .mut{font-size:12px}
 .mb .badge{position:absolute;top:12px;right:12px}
 .sh{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .22s}
@@ -52,7 +58,7 @@ h2{font-size:15px;margin-bottom:8px}
 .big{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .mut{color:var(--mut);font-size:13px}
 .btn{min-height:46px;padding:0 16px;border-radius:13px;background:var(--sf);border:1px solid var(--bd);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px}
-.btn.p{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.btn.p{background:linear-gradient(135deg,var(--ac),var(--pl));color:var(--acink);border-color:transparent}
 .btn.d{color:var(--er)}
 .btn.sm{min-height:38px;padding:0 12px;font-size:13px}
 .btn[disabled]{opacity:.6;cursor:default}
@@ -75,15 +81,16 @@ label.l{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
 .it .acts{display:flex;gap:4px}
 .it .acts button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}
 .empty{text-align:center;color:var(--mut);padding:28px 12px;border:1px dashed var(--bd);border-radius:14px}
-.ans{background:var(--ac2);border-radius:13px;padding:12px;border:1px solid var(--ac)}
-.ans .k{font-size:12px;font-weight:700;color:var(--ac);margin-bottom:2px}
-.ans .v{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.exp{background:var(--sf2);border-radius:13px;padding:12px;margin-top:8px;border-left:4px solid var(--bd);overflow-wrap:anywhere}
+.ans{background:var(--bl2);border-radius:13px;padding:12px;border:1px solid var(--bl)}
+.ans .k{font-size:12px;font-weight:700;color:var(--bl);margin-bottom:2px}
+.ans .v{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.exp{background:var(--sf2);border-radius:13px;padding:12px;margin-top:8px;border-left:4px solid var(--ac);overflow-wrap:anywhere}
 .exp .k{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:2px}
 .exp ol{padding-left:20px}
+.exp ol[dir=rtl]{padding-left:0;padding-right:20px}
 .note{margin-top:8px;font-size:13px;color:var(--mut);background:var(--sf2);border-radius:10px;padding:8px 12px}
 .meter{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:6px}
-.meter i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--ac));border-radius:99px}
 .qh{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .qq{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ld{text-align:center;padding:40px 12px}
@@ -96,13 +103,31 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog p{margin-bottom:14px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .kv:last-child{border:0}
+.pw{white-space:pre-wrap;overflow-wrap:anywhere}
+.ans .v.pw,.qq.pw{white-space:pre-wrap}
+.md{font-size:12.5px;color:var(--mut);padding:5px 9px;border-radius:9px;margin-top:3px}
+.md.on{background:var(--ac2);color:var(--ink)}
+.lrow{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.lb{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;position:relative;padding:6px 34px 6px 12px;background:var(--sf);border:1px solid var(--bd);border-radius:13px;text-align:left}
+.lb .mut{font-size:11px}.lb b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb svg{position:absolute;right:10px;top:50%;margin-top:-10px;color:var(--mut)}
+.lrow .ib{height:auto;min-height:56px;align-self:stretch;flex:none}
+.lrow .ib[disabled]{opacity:.4;cursor:default}
+.trres{font-size:16px;font-weight:500;line-height:1.6}
+.sh.r2{z-index:50}
+.lgi{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:13px}
+.lgi.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}
+.adw{max-width:760px;width:100%;margin:0 auto;padding:6px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.adl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin-bottom:4px}
+.adb{min-height:90px;max-height:120px;border:1px dashed var(--bd);border-radius:12px;background:var(--sf2)}
+.adn{font-size:11.5px;margin-top:6px;line-height:1.4;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="logo"><b id="lg"></b><span>AI Solver for Student like Ayik</span></div>
+  <div class="logo"><b id="lg"></b><span>LeoSolver for the Lazy students</span></div>
   <button class="ib" id="thBtn" aria-label="Ganti tema"></button>
 </header>
 <main>
@@ -124,12 +149,20 @@ dialog p{margin-bottom:14px}
 <h2 class="mh" data-i="menu"></h2><div class="mg" id="menu"></div>
 <p class="mut" id="stMain" style="text-align:center;margin-top:18px"></p>
 </main>
+<aside class="adw" aria-label="Iklan"><div class="adl" data-i="adL"></div><div class="adb"></div><p class="mut adn" data-i="adN"></p></aside>
 </div>
 <div class="sh" id="sh-dash"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="dash"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb" id="p-dash"></div></div></div>
 <div class="sh" id="sh-hist"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="hist"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><p class="sub" data-i="histS"></p><div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><input type="search" id="hQ" data-ph="search"><button class="btn d" id="hClr" data-i="clearAll"></button></div><div class="list" id="hList"></div></div></div></div>
 <div class="sh" id="sh-saved"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="savT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><p class="sub" data-i="savS"></p><input type="search" id="sQ" data-ph="search" style="margin-bottom:10px"><div class="list" id="sList"></div></div></div></div>
 <div class="sh" id="sh-set"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="set"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><div class="card"><label class="l" style="margin-top:0" data-i="theme"></label><div class="chips" id="sTheme"></div><label class="l" data-i="uilang"></label><div class="chips" id="sLang"></div><label class="l" data-i="defFmt"></label><div class="chips" id="sFmt"></div><label class="l" data-i="defDet"></label><div class="chips" id="sDet"></div></div><div class="card"><h2 data-i="about"></h2><p class="mut" data-i="aboutTx"></p><div class="kv"><span data-i="ver"></span><b id="verTx"></b></div><div class="kv"><span data-i="stack"></span><b>HTML · CSS · JS · Cloudflare Workers · Gemini</b></div><div class="kv"><span data-i="ai"></span><b id="stSet"></b></div></div></div></div></div>
 <div class="sh r" id="sh-result"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="resT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb" id="p-result"></div></div></div>
+<div class="sh" id="sh-tr"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="trT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb">
+<p class="sub" data-i="trS"></p>
+<div class="lrow"><button class="lb" id="trSrc"></button><button class="ib" id="trSwap"></button><button class="lb" id="trTgt"></button></div>
+<div class="card"><textarea id="trIn" dir="auto" maxlength="4000" spellcheck="false" data-ph="trPh" style="min-height:140px"></textarea><div class="mut" id="trCnt" style="margin-top:4px"></div><div id="trErr"></div>
+<div class="row" style="margin-top:10px"><button class="btn sm d" id="trClr"></button><button class="btn p" id="trGo" style="flex:2"></button></div></div>
+<div id="trOut"></div></div></div></div>
+<div class="sh r2" id="sh-lang"><div class="bk" data-close></div><div class="pn"><div class="ph"><span id="lgT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><input type="search" id="lgQ" data-ph="lgSearch" style="margin-bottom:10px"><div class="list" id="lgList"></div></div></div></div>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"><p id="dlgTx"></p><div class="row"><button class="btn" id="dNo"></button><button class="btn p" id="dYes"></button></div></dialog>
 
@@ -139,9 +172,10 @@ dialog p{margin-bottom:14px}
 const WORKER_BASE = "https://leosolver-api.fanduepop.workers.dev"; // <-- ganti dengan URL Worker (tanpa / di akhir). JANGAN simpan API key di sini
 const API_URL = WORKER_BASE + "/api/solve";
 const HEALTH_URL = WORKER_BASE + "/api/health";
+const TRANSLATE_URL = WORKER_BASE + "/api/translate";
 const DEMO_MODE = false; // true = pakai simulasi lokal (mockSolve), hanya untuk demo tampilan. Jawaban diberi label simulasi.
-const MAX_QUESTIONS = 10; // batas soal per analisis (menjaga kuota gratis)
-const VERSION = "0.2.0";
+const MAX_QUESTIONS = 10; // batas jumlah soal dalam satu permintaan analisis (bukan kuota per pengguna)
+const VERSION = "0.3.0";
 
 /* ============ i18n ============ */
 const T = {
@@ -156,7 +190,7 @@ id:{menu:"Menu",dashSub:"Ringkasan & status AI",setSub:"Tema, bahasa, format",da
  go:"Analisis Soal",empty:"Soal masih kosong. Ketik atau tempel soal terlebih dahulu.",
  t_auto:"Auto Detect",t_mc:"Pilihan ganda A–E",t_mcx:"Pilihan ganda kompleks",t_tf:"Benar/Salah",t_short:"Isian singkat",t_essay:"Uraian/Esai",t_match:"Menjodohkan",t_math:"Matematika",t_gen:"Pertanyaan umum",
  m_short:"Jawaban singkat",m_explain:"Dengan penjelasan",m_deep:"Pembahasan mendalam",m_steps:"Langkah penyelesaian",
- l_id:"Bahasa Indonesia",l_en:"English",
+ l_id:"Bahasa Indonesia",l_en:"English",l_ar:"العربية",
  p1:"Membaca soal…",p2:"Mengenali jenis soal…",p3:"Menyusun jawaban…",simNote:"Ini hasil simulasi untuk prototipe.",
  resT:"Hasil analisis",q:"Soal",ans:"Jawaban utama",correct:"Pilihan benar",expl:"Penjelasan",steps:"Langkah penyelesaian",conf:"Keyakinan AI",
  cpA:"Copy Answer",cpE:"Copy Explanation",cpAll:"Copy All",save:"Save Answer",saved2:"Tersimpan",again:"Analyze Again",back:"Back to Solver",
@@ -166,14 +200,19 @@ id:{menu:"Menu",dashSub:"Ringkasan & status AI",setSub:"Tema, bahasa, format",da
  confirmAll:"Hapus seluruh riwayat? Tindakan ini tidak bisa dibatalkan.",no:"Batal",yes:"Hapus",
  setT:"Pengaturan",theme:"Tema",uilang:"Bahasa antarmuka",defFmt:"Format jawaban default",defDet:"Detail penjelasan default",
  th_auto:"Otomatis",th_light:"Terang",th_dark:"Gelap",d_norm:"Standar",
- about:"Tentang",aboutTx:"AI Question Solver membantu memahami dan menyelesaikan soal. Hanya menerima soal yang kamu ketik atau tempel.",
- ver:"Versi",stack:"Teknologi",ai:"Status AI",aiOff:"Belum terhubung",aiOn:"Terhubung",aiDemo:"Mode demo",
- statusOff:"Backend AI belum terhubung. Periksa koneksi internet atau URL backend di file HTML.",statusOn:"AI terhubung. Jawaban dibuat oleh Gemini melalui backend Leosolver.",statusDemo:"Mode demo: jawaban memakai data simulasi, bukan AI sungguhan.",quotaOn:"Memakai kuota gratis Gemini. Jika habis, tunggu beberapa saat lalu coba lagi.",
+ about:"Tentang",aboutTx:"AI Question Solver dibuat oleh Yuzafuu.id untuk membantu memahami dan menyelesaikan soal buat murid pemalas.",
+ ver:"Versi",stack:"Teknologi",ai:"Status AI",aiOff:"Belum terhubung",aiOn:"Backend aktif",aiDemo:"Mode demo",
+ statusOff:"Backend AI belum terhubung. Periksa koneksi internet atau URL backend di file HTML.",statusOn:"Layanan backend tersedia. Jawaban dibuat melalui backend Leosolver; hasil tetap bergantung pada ketersediaan layanan AI.",statusDemo:"Mode demo: jawaban memakai data simulasi, bukan AI sungguhan.",quotaOn:"Penggunaan AI mengikuti ketersediaan layanan dan batas akun API.",
  errCfg:"URL backend belum diatur. Isi WORKER_BASE di file HTML dengan URL Worker.",errNet:"Tidak bisa terhubung ke backend. Periksa koneksi internet lalu coba lagi.",errTimeout:"Backend terlalu lama merespons. Coba lagi.",errHttp:"Backend mengembalikan error",errBad:"Respons backend tidak sesuai format. Coba lagi.",errMany:"Terlalu banyak soal sekaligus (maksimal 10). Kurangi jumlah soal.",prog:"Soal",
  qn:"soal",view:"Lihat",copy:"Salin",del:"Hapus",amb:"Soal sangat singkat atau tidak lengkap; jawaban bisa kurang tepat.",
  noOpt:"Pilihan jawaban tidak ditemukan; periksa format soal.",deepNote:"Verifikasi ulang dengan sumber resmi sebelum dipakai.",
  aText:"Jawaban simulasi",eText:"Penjelasan simulasi: jawaban dipilih dari pola soal untuk mendemonstrasikan tampilan. Setelah backend terhubung, penjelasan akan berasal dari AI.",
- mathE:"Operasi dihitung langsung dari ekspresi pada soal.",stp1:"Baca soal dan tentukan yang ditanyakan.",stp2:"Kenali data atau pilihan yang tersedia.",stp3:"Terapkan konsep yang sesuai.",stp4:"Periksa kembali hasil."},
+ mathE:"Operasi dihitung langsung dari ekspresi pada soal.",stp1:"Baca soal dan tentukan yang ditanyakan.",stp2:"Kenali data atau pilihan yang tersedia.",stp3:"Terapkan konsep yang sesuai.",stp4:"Periksa kembali hasil.",
+ trT:"Translate",trSub:"Terjemahkan teks utuh",trS:"Terjemahkan teks atau kalimat secara utuh. Fitur ini terpisah dari AI Solver: bahasa di sini tidak memengaruhi bahasa jawaban AI maupun bahasa antarmuka.",
+ trFrom:"Dari",trTo:"Ke",trSwap:"Tukar bahasa",trGo:"Terjemahkan",trBusy:"Menerjemahkan…",trPh:"Ketik atau tempel teks yang ingin diterjemahkan…",trEmpty:"Teks masih kosong. Ketik atau tempel teks dulu.",trRes:"Terjemahan",trDet:"Terdeteksi",trCopy:"Salin terjemahan",trClr:"Hapus",trDemo:"Translate tidak tersedia di mode demo.",
+ auto:"Deteksi otomatis",lgSearch:"Cari bahasa…",lgNone:"Bahasa tidak ditemukan.",
+ md_short:"Hanya jawaban inti, tanpa penjelasan panjang.",md_explain:"Jawaban disertai alasan atau penjelasan singkat.",md_deep:"Penjelasan lebih lengkap disertai pembahasan dan langkah yang diperlukan.",md_steps:"Fokus pada urutan proses untuk memperoleh jawaban.",
+ adL:"IKLAN",adN:"Iklan ditampilkan untuk membantu menjaga Leosolver tetap gratis. Iklan tidak memengaruhi proses analisis maupun jawaban AI."},
 en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",dash:"Dashboard",solver:"AI Solver",hist:"History",saved:"Saved",set:"Settings",
  hi:"Hello, ready to study?",hiS:"Enter a question, then see the answer and explanation.",
  st1:"Questions analyzed",st2:"Saved answers",last:"Recent activity",none:"No activity yet. Start from AI Solver.",
@@ -185,7 +224,7 @@ en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",d
  go:"Analyze Question",empty:"The question is empty. Type or paste a question first.",
  t_auto:"Auto Detect",t_mc:"Multiple choice A–E",t_mcx:"Complex multiple choice",t_tf:"True/False",t_short:"Short answer",t_essay:"Essay",t_match:"Matching",t_math:"Math",t_gen:"General question",
  m_short:"Short answer",m_explain:"With explanation",m_deep:"In-depth",m_steps:"Step by step",
- l_id:"Bahasa Indonesia",l_en:"English",
+ l_id:"Bahasa Indonesia",l_en:"English",l_ar:"العربية",
  p1:"Reading the question…",p2:"Detecting question type…",p3:"Preparing the answer…",simNote:"This is a simulated result for the prototype.",
  resT:"Analysis result",q:"Question",ans:"Main answer",correct:"Correct option",expl:"Explanation",steps:"Solution steps",conf:"AI confidence",
  cpA:"Copy Answer",cpE:"Copy Explanation",cpAll:"Copy All",save:"Save Answer",saved2:"Saved",again:"Analyze Again",back:"Back to Solver",
@@ -196,13 +235,18 @@ en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",d
  setT:"Settings",theme:"Theme",uilang:"Interface language",defFmt:"Default answer format",defDet:"Default explanation detail",
  th_auto:"Auto",th_light:"Light",th_dark:"Dark",d_norm:"Standard",
  about:"About",aboutTx:"AI Question Solver helps you understand and solve questions. It only accepts questions you type or paste.",
- ver:"Version",stack:"Stack",ai:"AI status",aiOff:"Not connected",aiOn:"Connected",aiDemo:"Demo mode",
- statusOff:"AI backend is not connected. Check your internet connection or the backend URL in the HTML file.",statusOn:"AI connected. Answers are generated by Gemini through the Leosolver backend.",statusDemo:"Demo mode: answers use simulated data, not a real AI.",quotaOn:"Uses the free Gemini quota. If exhausted, wait a moment and try again.",
+ ver:"Version",stack:"Stack",ai:"AI status",aiOff:"Not connected",aiOn:"Backend active",aiDemo:"Demo mode",
+ statusOff:"AI backend is not connected. Check your internet connection or the backend URL in the HTML file.",statusOn:"Backend service is available. Answers are generated through the Leosolver backend; results still depend on AI service availability.",statusDemo:"Demo mode: answers use simulated data, not a real AI.",quotaOn:"AI usage follows service availability and API account limits.",
  errCfg:"Backend URL is not set. Fill WORKER_BASE in the HTML file with your Worker URL.",errNet:"Cannot reach the backend. Check your internet connection and try again.",errTimeout:"The backend took too long to respond. Try again.",errHttp:"Backend returned an error",errBad:"Backend response has an unexpected format. Try again.",errMany:"Too many questions at once (max 10). Please reduce the number.",prog:"Question",
  qn:"questions",view:"View",copy:"Copy",del:"Delete",amb:"The question is very short or incomplete; the answer may be inaccurate.",
  noOpt:"No answer options found; check the question format.",deepNote:"Verify with official sources before relying on it.",
  aText:"Simulated answer",eText:"Simulated explanation: the answer is picked from the question pattern to demonstrate the layout. Once the backend is connected, explanations will come from the AI.",
- mathE:"The operation is computed directly from the expression in the question.",stp1:"Read the question and identify what is asked.",stp2:"Identify the given data or options.",stp3:"Apply the relevant concept.",stp4:"Double-check the result."}};
+ mathE:"The operation is computed directly from the expression in the question.",stp1:"Read the question and identify what is asked.",stp2:"Identify the given data or options.",stp3:"Apply the relevant concept.",stp4:"Double-check the result.",
+ trT:"Translate",trSub:"Translate full text",trS:"Translate whole texts or sentences. This is separate from AI Solver: languages here do not affect the AI answer language or the interface language.",
+ trFrom:"From",trTo:"To",trSwap:"Swap languages",trGo:"Translate",trBusy:"Translating…",trPh:"Type or paste the text to translate…",trEmpty:"The text is empty. Type or paste some text first.",trRes:"Translation",trDet:"Detected",trCopy:"Copy translation",trClr:"Clear",trDemo:"Translate is not available in demo mode.",
+ auto:"Auto Detect",lgSearch:"Search language…",lgNone:"No language found.",
+ md_short:"Only the core answer, no long explanation.",md_explain:"The answer with a short reason or explanation.",md_deep:"A fuller discussion with the needed reasoning and steps.",md_steps:"Focuses on the sequence of steps to reach the answer.",
+ adL:"AD",adN:"Ads are shown to help keep Leosolver free. Ads do not affect the analysis or the AI answers."}};
 
 /* ============ Storage & state ============ */
 const store={
@@ -222,7 +266,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const defMode=()=>S.fmt==="short"?"short":(S.det==="norm"?"explain":S.det);
 ui.mode=defMode();
 
-const P={x:"M6 6l12 12M18 6L6 18",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",mark:"M6 4h12v17l-6-4-6 4z",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z",sun:"M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",moon:"M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"};
+const P={x:"M6 6l12 12M18 6L6 18",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",mark:"M6 4h12v17l-6-4-6 4z",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z",sun:"M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",moon:"M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",tr:"M4 5h8M8 3v2M5.5 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6.5 8M13 20l4-9 4 9M14.5 17h5",swap:"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",check:"M5 12l5 5 9-10",chev:"M6 9l6 6 6-6",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 
 /* ============ Layer AI (terpisah dari UI) ============ */
@@ -247,7 +291,7 @@ function calc(q){
 async function mockSolve(q,o){
   await new Promise(r=>setTimeout(r,600));
   const type=o.type==="auto"?detectType(q):o.type, L=o.alang;
-  const tr=k=>T[L][k];
+  const tr=k=>(T[L]||T.en)[k];
   const r={question:q,type,lang:L,answer:"",correct:"",explanation:"",steps:[],confidence:70,note:""};
   const opts=parseOptions(q);
   if(type==="math"||calc(q)&&type==="auto"){
@@ -269,6 +313,17 @@ async function mockSolve(q,o){
 }
 function apiConfigured(){return typeof API_URL==="string"&&/^https:\/\//.test(API_URL)&&!/GANTI|YOUR-/i.test(API_URL)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RETRY_FALLBACK_MS=15000,RETRY_MAX_MS=60000; // dipakai jika header Retry-After tidak ada/tidak valid
+function retryDelayMs(res){
+  let v=null;try{v=res.headers.get("Retry-After")}catch(e){}
+  if(v!=null){
+    v=String(v).trim();
+    if(/^\d+$/.test(v)){const n=Number(v)*1000;if(n>=0)return Math.min(Math.max(n,1000),RETRY_MAX_MS)} // format detik
+    const d=Date.parse(v); // format tanggal HTTP
+    if(isFinite(d)){const n=d-Date.now();if(n>0)return Math.min(Math.max(n,1000),RETRY_MAX_MS)}
+  }
+  return RETRY_FALLBACK_MS;
+}
 async function analyzeQuestion(q,o){
   if(DEMO_MODE)return mockSolve(q,o); // demo eksplisit; hasilnya diberi catatan simulasi
   if(!apiConfigured())throw new Error(t("errCfg"));
@@ -279,7 +334,7 @@ async function analyzeQuestion(q,o){
     catch(e){throw new Error(e&&e.name==="AbortError"?t("errTimeout"):t("errNet"))}
     finally{clearTimeout(to)}
     let data=null;try{data=await res.json()}catch(e){}
-    if(res.status===429&&attempt===0){await sleep(8000);continue} // coba sekali lagi jika kena batas kecepatan
+    if(res.status===429&&attempt===0){await sleep(retryDelayMs(res));continue} // coba sekali lagi setelah waktu Retry-After dari Worker (fallback jika tidak valid)
     if(!res.ok)throw new Error((data&&data.message)||t("errHttp")+" ("+res.status+")");
     if(!data||typeof data.answer!=="string"||!Array.isArray(data.steps)||typeof data.confidence!=="number")throw new Error(t("errBad"));
     data.question=q;data.lang=o.alang; // pastikan bentuk sama dengan hasil mockSolve
@@ -340,8 +395,8 @@ function chips(el,items,cur,fn){
   el.onclick=e=>{const b=e.target.closest("[data-k]");if(b)fn(b.dataset.k)};
 }
 function renderMenu(){
-  const d=[["dash","home",t("dash"),t("dashSub")],["hist","clock",t("hist"),history.length],["saved","mark",t("saved"),savedList.length],["set","gear",t("set"),t("setSub")]];
-  $("#menu").innerHTML=d.map(([k,i,l,v])=>`<button class="mb" data-sheet="${k}"><span class="ico">${ic(i)}</span><b>${l}</b>${typeof v==="number"?`<span class="badge">${v}</span>`:`<span class="mut">${v}</span>`}</button>`).join("");
+  const d=[["tr","tr",t("trT"),t("trSub"),"tr wide"],["dash","home",t("dash"),t("dashSub")],["hist","clock",t("hist"),history.length],["saved","mark",t("saved"),savedList.length],["set","gear",t("set"),t("setSub")]];
+  $("#menu").innerHTML=d.map(([k,i,l,v,c])=>`<button class="mb ${c||""}" data-sheet="${k}"><span class="ico">${ic(i)}</span><b>${l}</b>${typeof v==="number"?`<span class="badge">${v}</span>`:`<span class="mut">${v}</span>`}</button>`).join("");
 }
 function renderStatic(){
   document.documentElement.lang=S.lang;
@@ -350,13 +405,13 @@ function renderStatic(){
   $("#ex").textContent=t("ex");$("#clr").textContent=t("clr");$("#go").textContent=t("go");
   $("#thBtn").setAttribute("aria-label",t("theme"));
   $("#stMain").textContent=aiText();$("#stSet").textContent=aiLabel();$("#verTx").textContent=VERSION;
-  renderMenu();renderSolverChips();renderSettings();
+  renderMenu();renderSolverChips();renderSettings();renderTr();
 }
 function renderSolverChips(){
   const tp=["auto","mc","mcx","tf","short","essay","match","math","gen"].map(k=>[k,t("t_"+k)]);
   chips($("#types"),tp,ui.type,k=>{ui.type=k;renderSolverChips()});
   chips($("#modes"),["short","explain","deep","steps"].map(k=>[k,t("m_"+k)]),ui.mode,k=>{ui.mode=k;renderSolverChips()});
-  chips($("#alangs"),[["id",t("l_id")],["en",t("l_en")]],ui.alang,k=>{ui.alang=k;renderSolverChips()});
+  chips($("#alangs"),[["id",t("l_id")],["en",t("l_en")],["ar",t("l_ar")]],ui.alang,k=>{ui.alang=k;renderSolverChips()});
 }
 function renderSettings(){
   chips($("#sTheme"),[["auto",t("th_auto")],["light",t("th_light")],["dark",t("th_dark")]],S.theme,k=>{S.theme=k;persist();applyTheme();renderSettings()});
@@ -394,11 +449,11 @@ function renderResult(){
   const isSaved=savedList.some(s=>s.id===rec.id), m=rec.mode;
   const cards=rec.results.map((r,i)=>`<div class="card"><div class="qh"><span class="badge">${rec.results.length>1?t("q")+" "+(i+1):t("q")}</span><span class="badge w">${t("t_"+r.type)}</span></div>
   <div class="qq">${esc(r.question)}</div>
-  <div class="ans"><div class="k">${r.correct?t("correct")+": "+r.correct:t("ans")}</div><div class="v">${esc(r.answer)}</div></div>
-  ${m!=="short"&&m!=="steps"?`<div class="exp"><div class="k">${t("expl")}</div>${esc(r.explanation)}</div>`:""}
-  ${m==="steps"||m==="deep"?`<div class="exp"><div class="k">${t("steps")}</div><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`:""}
+  <div class="ans"><div class="k">${r.correct?t("correct")+": "+r.correct:t("ans")}</div><div class="v pw" dir="${r.lang==='ar'?'rtl':'ltr'}">${esc(r.answer)}</div></div>
+  ${m!=="short"&&m!=="steps"?`<div class="exp"><div class="k">${t("expl")}</div><div class="pw">${esc(r.explanation)}</div></div>`:""}
+  ${m==="steps"||m==="deep"?`<div class="exp"><div class="k">${t("steps")}</div><ol>${r.steps.map(s=>`<li class="pw">${esc(s)}</li>`).join("")}</ol></div>`:""}
   <div class="mut" style="margin-top:10px">${t("conf")}: ${r.confidence}%</div><div class="meter"><i style="width:${r.confidence}%"></i></div>
-  ${r.note?`<div class="note">${esc(r.note)}</div>`:""}</div>`).join("");
+  ${r.note?`<div class="note pw">${esc(r.note)}</div>`:""}</div>`).join("");
   $("#p-result").innerHTML=`<p class="sub">${mLabel(m)} · ${fmtDate(rec.ts)}</p>
   <div class="row" style="margin-bottom:12px"><button class="btn sm" data-a="cpA">${ic("copy")}${t("cpA")}</button><button class="btn sm" data-a="cpE">${t("cpE")}</button><button class="btn sm" data-a="cpAll">${t("cpAll")}</button></div>
   ${cards}
@@ -406,11 +461,84 @@ function renderResult(){
 }
 function renderAll(){renderStatic();renderDash();renderList("h");renderList("s");if(ui.current)renderResult();applyTheme()}
 
+/* ============ Translate (terpisah dari AI Solver; bahasa sendiri) ============ */
+const TLANGS=[["id","Bahasa Indonesia","Indonesian"],["en","English","English"],["ar","العربية","Arabic"],["zh","中文","Chinese"],["ja","日本語","Japanese"],["ko","한국어","Korean"],["es","Español","Spanish"],["fr","Français","French"],["de","Deutsch","German"],["pt","Português","Portuguese"],["ru","Русский","Russian"],["hi","हिन्दी","Hindi"],["ms","Bahasa Melayu","Malay"],["jv","Basa Jawa","Javanese"],["su","Basa Sunda","Sundanese"],["nl","Nederlands","Dutch"],["it","Italiano","Italian"],["tr","Türkçe","Turkish"],["th","ไทย","Thai"],["vi","Tiếng Việt","Vietnamese"],["ur","اردو","Urdu"],["bn","বাংলা","Bengali"],["fa","فارسی","Persian"],["he","עברית","Hebrew"]];
+const RTL=["ar","ur","fa","he"];
+const TR=Object.assign({src:"auto",tgt:"en"},store.get("trlang",{}));
+if(TR.src!=="auto"&&!TLANGS.some(x=>x[0]===TR.src))TR.src="auto";
+if(!TLANGS.some(x=>x[0]===TR.tgt))TR.tgt="en";
+const trs={res:null,busy:false,err:""};
+let pickFor="src";
+const lgName=c=>c==="auto"?t("auto"):(TLANGS.find(x=>x[0]===c)||[c,String(c).toUpperCase()])[1];
+function updCnt(){const n=$("#trIn").value.length;$("#trCnt").textContent=n+" / 4000"}
+function renderTr(){
+  $("#trSrc").innerHTML=`<span class="mut">${t("trFrom")}</span><b>${esc(lgName(TR.src))}</b>${ic("chev")}`;
+  $("#trTgt").innerHTML=`<span class="mut">${t("trTo")}</span><b>${esc(lgName(TR.tgt))}</b>${ic("chev")}`;
+  const sw=$("#trSwap");sw.innerHTML=ic("swap");sw.disabled=TR.src==="auto";sw.setAttribute("aria-label",t("trSwap"));
+  $("#trClr").textContent=t("trClr");
+  const go=$("#trGo");go.disabled=trs.busy;go.textContent=trs.busy?t("trBusy"):t("trGo");
+  $("#trErr").innerHTML=trs.err?`<div class="err" role="alert">${esc(trs.err)}</div>`:"";
+  const o=$("#trOut");
+  if(trs.busy)o.innerHTML=`<div class="ld"><div class="sp"></div><b>${t("trBusy")}</b></div>`;
+  else if(trs.res){
+    const det=trs.res.detected?`<span class="badge w">${t("trDet")}: ${esc(trs.res.detected==="other"?"?":lgName(trs.res.detected))}</span>`:"";
+    o.innerHTML=`<div class="card"><div class="qh"><span class="badge">${t("trRes")}</span>${det}</div>
+    <div class="pw trres" dir="${RTL.includes(trs.res.tgt)?"rtl":"ltr"}" lang="${trs.res.tgt}">${esc(trs.res.translation)}</div>
+    <button class="btn sm" id="trCp" style="margin-top:10px">${ic("copy")}${t("trCopy")}</button></div>`;
+  }else o.innerHTML="";
+  updCnt();
+}
+$("#trOut").onclick=e=>{if(e.target.closest("#trCp")&&trs.res)copyText(trs.res.translation)};
+function saveTr(){store.set("trlang",TR)}
+function openPicker(which){pickFor=which;$("#lgQ").value="";renderLangList();$("#lgT").textContent=t(which==="src"?"trFrom":"trTo");openSheet("sh-lang")}
+function renderLangList(){
+  const q=$("#lgQ").value.toLowerCase().trim(),cur=TR[pickFor];
+  const base=pickFor==="src"?[["auto",t("auto"),"auto detect"]]:[];
+  const items=base.concat(TLANGS).filter(([c,n,e])=>!q||(n+" "+e+" "+c).toLowerCase().includes(q));
+  $("#lgList").innerHTML=items.length?items.map(([c,n,e])=>`<button class="lgi${c===cur?" on":""}" data-lg="${c}"><span><b>${esc(n)}</b>${c==="auto"?"":`<span class="mut"> · ${esc(e)}</span>`}</span>${c===cur?ic("check"):""}</button>`).join(""):`<div class="empty">${t("lgNone")}</div>`;
+}
+$("#trSrc").onclick=()=>openPicker("src");$("#trTgt").onclick=()=>openPicker("tgt");
+$("#lgQ").oninput=renderLangList;
+$("#lgList").onclick=e=>{
+  const b=e.target.closest("[data-lg]");if(!b)return;
+  const c=b.dataset.lg,other=pickFor==="src"?"tgt":"src",prev=TR[pickFor];
+  TR[pickFor]=c;
+  if(c!=="auto"&&TR[other]===c)TR[other]=pickFor==="src"?(prev==="auto"?(c==="en"?"id":"en"):prev):"auto";
+  saveTr();closeSheet("sh-lang");renderTr();
+};
+$("#trSwap").onclick=()=>{
+  if(TR.src==="auto")return;
+  [TR.src,TR.tgt]=[TR.tgt,TR.src];
+  if(trs.res){$("#trIn").value=trs.res.translation;trs.res=null}
+  trs.err="";saveTr();renderTr();
+};
+$("#trClr").onclick=()=>{$("#trIn").value="";trs.res=null;trs.err="";renderTr();$("#trIn").focus()};
+$("#trIn").addEventListener("input",()=>{updCnt();if(trs.err){trs.err="";renderTr()}});
+$("#trGo").onclick=async()=>{
+  if(trs.busy)return;
+  const text=$("#trIn").value;
+  if(!text.trim()){trs.err=t("trEmpty");renderTr();return}
+  const src=TR.src,tgt=TR.tgt;
+  trs.err="";trs.res=null;trs.busy=true;renderTr();
+  const ctrl=new AbortController(),to=setTimeout(()=>ctrl.abort(),40000);
+  try{
+    if(DEMO_MODE)throw new Error(t("trDemo"));
+    if(!apiConfigured())throw new Error(t("errCfg"));
+    const res=await fetch(TRANSLATE_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,source:src,target:tgt,lang:S.lang}),signal:ctrl.signal});
+    let d=null;try{d=await res.json()}catch(e){}
+    if(!res.ok)throw new Error((d&&d.message)||t("errHttp")+" ("+res.status+")");
+    if(!d||typeof d.translation!=="string"||!d.translation.trim())throw new Error(t("errBad"));
+    trs.res={translation:d.translation,detected:src==="auto"?String(d.detected||"other"):"",tgt};
+  }catch(e){
+    trs.err=e&&e.name==="AbortError"?t("errTimeout"):(e instanceof TypeError?t("errNet"):e.message);
+  }finally{clearTimeout(to);trs.busy=false;renderTr()}
+};
+
 /* ============ Navigasi & analisis ============ */
 const stack=[];
 function openSheet(id){
   if(stack.includes(id))return;
-  if(id==="sh-dash")renderDash();if(id==="sh-hist")renderList("h");if(id==="sh-saved")renderList("s");
+  if(id==="sh-tr")renderTr();if(id==="sh-dash")renderDash();if(id==="sh-hist")renderList("h");if(id==="sh-saved")renderList("s");
   stack.push(id);document.getElementById(id).classList.add("on");document.body.classList.add("lock");
 }
 function closeSheet(id){
@@ -421,7 +549,7 @@ function closeTop(){if(stack.length)closeSheet(stack[stack.length-1])}
 function closeAll(){[...stack].forEach(closeSheet)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTop()});
 async function run(text,mode,alang,type){
-  const opts={mode,alang,type};
+  const opts={mode,alang,type,ulang:S.lang};
   $("#p-result").innerHTML=`<div class="ld"><div class="sp"></div><b id="pr">${t("p1")}</b></div>`;openSheet("sh-result");
   const steps=["p1","p2","p3"];let i=0;ui.prog="";const iv=setInterval(()=>{i=Math.min(i+1,2);const e=$("#pr");if(e)e.textContent=ui.prog?t("p3")+" ("+t("prog")+" "+ui.prog+")":t(steps[i])},700);
   try{
