@@ -29,8 +29,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-i
 .mb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;min-height:96px;position:relative;transition:transform .1s}
 .mb:active{transform:scale(.97)}
 .mb .ico{width:36px;height:36px;border-radius:11px;background:var(--ac2);color:var(--ac);display:grid;place-items:center;flex:none}
-.mb:nth-child(3) .ico{background:var(--bl2);color:var(--bl)}
-.mb:nth-child(4) .ico{background:var(--sf2);color:var(--pl)}
+.mb[data-sheet="hist"] .ico{background:var(--bl2);color:var(--bl)}
+.mb[data-sheet="saved"] .ico{background:var(--sf2);color:var(--pl)}
 .mb.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:72px}
 .mb.wide .mut{margin-left:auto;text-align:right}
 .mb.tr .ico{background:linear-gradient(135deg,var(--ac),var(--pl));color:var(--acink)}
@@ -39,7 +39,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-i
 .sh{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;visibility:hidden;pointer-events:none;transition:visibility 0s .22s}
 .sh.r{z-index:40}
 .sh.on{visibility:visible;pointer-events:auto;transition-delay:0s}
-.bk{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+.bk{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s;touch-action:none}
 .sh.on .bk{opacity:1}
 .pn{position:relative;width:100%;max-width:760px;margin:0 auto;max-height:90vh;max-height:90dvh;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out;will-change:transform}
 .sh.on .pn{transform:none}
@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-i
 .pb{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .pb h1{font-size:19px}
 main{padding:16px 14px;flex:1}
-body.lock{overflow:hidden}
+body.lock{overflow:hidden;overscroll-behavior:none}
 h1{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin-bottom:4px}
 h2{font-size:15px;margin-bottom:8px}
 .sub{color:var(--mut);font-size:14px;margin-bottom:14px}
@@ -64,7 +64,7 @@ h2{font-size:15px;margin-bottom:8px}
 .btn[disabled]{opacity:.6;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 auto}
-textarea,input[type=search],select{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:13px;padding:12px;min-height:46px}
+textarea,input[type=search],input[type=url],select{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:13px;padding:12px;min-height:46px}
 textarea{min-height:170px;resize:vertical}
 textarea.bad{border-color:var(--er)}
 .err{color:var(--er);background:var(--er2);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
@@ -117,6 +117,7 @@ dialog p{margin-bottom:14px}
 .sh.r2{z-index:50}
 .lgi{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:13px}
 .lgi.on{border-color:var(--ac);background:var(--ac2);color:var(--ac)}
+.lgi[disabled]{opacity:.55;cursor:default}
 .adw{max-width:760px;width:100%;margin:0 auto;padding:6px 14px calc(18px + env(safe-area-inset-bottom,0px))}
 .adl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin-bottom:4px}
 .adb{min-height:90px;max-height:120px;border:1px dashed var(--bd);border-radius:12px;background:var(--sf2)}
@@ -180,6 +181,13 @@ details.exp[open]>summary{margin-bottom:8px}
 <div class="card"><textarea id="trIn" dir="auto" maxlength="4000" spellcheck="false" data-ph="trPh" style="min-height:140px"></textarea><div class="mut" id="trCnt" style="margin-top:4px"></div><div id="trErr"></div>
 <div class="row" style="margin-top:10px"><button class="btn sm d" id="trClr"></button><button class="btn p" id="trGo" style="flex:2"></button></div></div>
 <div id="trOut"></div></div></div></div>
+<div class="sh" id="sh-gfa"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="gfaT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb">
+<p class="sub" data-i="gfaS"></p>
+<div class="card"><input type="file" id="gfaFile" accept=".html,.htm,text/html" hidden><button class="btn" id="gfaPickF" style="width:100%"></button><div class="mut" id="gfaFn" style="margin-top:8px;overflow-wrap:anywhere"></div><div id="gfaErr"></div>
+<div class="row" style="margin-top:10px"><button class="btn sm d" id="gfaClr"></button><button class="btn p" id="gfaGo" style="flex:2"></button></div>
+<p class="mut" data-i="gfaLim" style="margin-top:10px;font-size:12px"></p></div>
+<div id="gfaOut"></div></div></div></div>
+<div class="sh r2" id="sh-gcls"><div class="bk" data-close></div><div class="pn"><div class="ph"><span data-i="gfaPickT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><p class="sub" id="gclsS"></p><div class="list" id="gclsList"></div></div></div></div>
 <div class="sh r2" id="sh-lang"><div class="bk" data-close></div><div class="pn"><div class="ph"><span id="lgT"></span><button class="ib x" data-close aria-label="Close"></button></div><div class="pb"><input type="search" id="lgQ" data-ph="lgSearch" style="margin-bottom:10px"><div class="list" id="lgList"></div></div></div></div>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"><p id="dlgTx"></p><div class="row"><button class="btn" id="dNo"></button><button class="btn p" id="dYes"></button></div></dialog>
@@ -191,9 +199,10 @@ const WORKER_BASE = "https://leosolver-api.fanduepop.workers.dev"; // <-- ganti 
 const API_URL = WORKER_BASE + "/api/solve";
 const HEALTH_URL = WORKER_BASE + "/api/health";
 const TRANSLATE_URL = WORKER_BASE + "/api/translate";
+const GFA_URL = WORKER_BASE + "/api/gfa";
 const DEMO_MODE = false; // true = pakai simulasi lokal (mockSolve), hanya untuk demo tampilan. Jawaban diberi label simulasi.
 const MAX_QUESTIONS = 10; // batas jumlah soal dalam satu permintaan analisis (bukan kuota per pengguna)
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 
 /* ============ i18n ============ */
 const T = {
@@ -235,7 +244,11 @@ id:{menu:"Menu",dashSub:"Ringkasan & status AI",setSub:"Tema, bahasa, format",da
  stBarS:"Isi materi atau soal di atas, lalu pilih alat belajar. AI hanya dipanggil saat kamu menekan tombol.",stResS:"Buat bahan belajar dari soal dan jawaban ini.",
  stSum:"Ringkasan Materi",stPts:"Poin Penting",stQuiz:"Latihan Soal",stEmpty:"Materi masih kosong. Ketik atau tempel materi atau soal terlebih dahulu.",stLong:"Materi terlalu panjang untuk Study Mode (maksimal sekitar {n} karakter). Persingkat materi lalu coba lagi.",stDemo:"Study Mode tidak tersedia di mode demo.",stBusy:"Menyusun bahan belajar…",
  stQuizS:"Atur latihan, lalu tekan Buat Latihan. Soal dibuat dari materi atau soal yang kamu isi.",stQType:"Jenis latihan",stQCount:"Jumlah soal",stMake:"Buat Latihan",qt_mc:"Pilihan ganda",qt_short:"Isian singkat",qt_essay:"Uraian",stKey:"Kunci jawaban & pembahasan",stRegen:"Buat ulang",stClose:"Tutup",
- ssT:"Statistik Belajar",ssSolved:"Soal selesai",ssDays:"Hari aktif",ssPrac:"Latihan dibuat",ssByType:"Per jenis soal",ssWeek:"Aktivitas 7 hari terakhir",ssEmpty:"Belum ada data. Selesaikan soal di AI Solver untuk melihat statistik.",ssNote:"Mata pelajaran belum tercatat di riwayat, jadi soal dikelompokkan per jenis."},
+ ssT:"Statistik Belajar",ssSolved:"Soal selesai",ssDays:"Hari aktif",ssPrac:"Latihan dibuat",ssByType:"Per jenis soal",ssWeek:"Aktivitas 7 hari terakhir",ssEmpty:"Belum ada data. Selesaikan soal di AI Solver untuk melihat statistik.",ssNote:"Mata pelajaran belum tercatat di riwayat, jadi soal dikelompokkan per jenis.",
+ gfaT:"Google Forms Assistant",gfaSub:"Analisis soal dari file HTML Google Forms",gfaS:"Unggah satu file HTML formulir Google Forms, lalu tekan Analyze untuk membaca strukturnya. Pilih kelas, periksa ringkasannya, lalu konfirmasi sebelum AI menjawab. Hasilnya tetap perlu kamu periksa.",gfaGo:"Analyze",gfaBusy:"Menganalisis form…",gfaClr:"Hapus",gfaDemo:"Google Forms Assistant tidak tersedia di mode demo.",
+ gfaLim:"Satu file HTML untuk satu formulir (maksimal 4 MB). Struktur dibaca tanpa AI; AI baru dipakai setelah kamu memilih kelas dan konfirmasi. Gambar hanya dianalisis jika berhasil diambil dari form.",
+ gfaRes:"Hasil analisis",gfaDet:"Terdeteksi",gfaRead:"Terbaca",gfaAnswered:"Terjawab",gfaFailed:"Gagal",gfaSkip:"Kolom identitas/lainnya dilewati: {n}",gfaRev:"{n} jawaban ditandai Perlu dicek.",gfaPartial:"Sebagian pertanyaan tidak berhasil dibaca atau dijawab. Periksa sendiri pertanyaan yang ditandai.",
+ gfaAns:"Jawaban",gfaCheck:"Perlu dicek",gfaImg:"Gambar dianalisis",gfaUnread:"Tidak terbaca. Periksa manual; jawaban tidak ditebak.",gfaFailItem:"Tidak berhasil dijawab. Coba analisis ulang.",gfaCopyTitle:"Google Forms Assistant — Hasil Analisis",gfaPickF:"Pilih file HTML",gfaChgF:"Ganti file",gfaFileNone:"Belum ada file dipilih.",gfaNoFile:"Pilih file HTML terlebih dahulu.",gfaBadFile:"File harus berformat HTML (.html atau .htm).",gfaBig:"File terlalu besar (maksimal 4 MB).",gfaNoData:"Struktur Google Forms tidak ditemukan di file ini. Simpan halaman formulir sebagai HTML (bukan MHTML atau PDF), lalu unggah lagi.",gfaReadErr:"File tidak dapat dibaca. Coba pilih ulang file-nya.",gfaBusyA:"Membaca struktur form…",gfaAn:"Struktur formulir",gfaQ:"Soal",gfaSec:"Section",gfaCls:"Kelas",gfaClsFound:"Pilihan kelas yang ditemukan",gfaSecs:"Daftar section",gfaSecN:"Bagian {n}",gfaPickBtn:"Pilih kelas",gfaPickT:"Pilih kelas",gfaPickS:"Pilihan kelas diambil dari pertanyaan “{x}” di formulir. Kelas yang tidak pasti tidak bisa dipilih.",gfaChgC:"Ganti kelas",gfaStSure:"Pasti",gfaStMatch:"Cocok judul",gfaStNo:"Tidak pasti",gfaNQ:"{n} soal",gfaPrev:"Pratinjau soal",gfaPrevS:"Periksa ringkasan ini. AI baru dipanggil setelah kamu menekan Mulai jawab.",gfaConf:"Mulai jawab",gfaMore:"Tampilkan semua ({n})",gfaLess:"Ciutkan",gfaCond:"Bersyarat",gfaImgs:"Gambar",gfaOver:"Hanya {n} soal pertama yang dianalisis; sisanya ditandai tidak dianalisis."},
 en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",dash:"Dashboard",solver:"AI Solver",hist:"History",saved:"Saved",set:"Settings",
  hi:"Hello, ready to study?",hiS:"Enter a question, then see the answer and explanation.",
  st1:"Questions analyzed",st2:"Saved answers",last:"Recent activity",none:"No activity yet. Start from AI Solver.",
@@ -274,7 +287,11 @@ en:{menu:"Menu",dashSub:"Summary & AI status",setSub:"Theme, language, format",d
  stBarS:"Enter material or a question above, then pick a study tool. The AI is only called when you tap a button.",stResS:"Create study material from these questions and answers.",
  stSum:"Material Summary",stPts:"Key Points",stQuiz:"Practice Questions",stEmpty:"The material is empty. Type or paste material or a question first.",stLong:"The material is too long for Study Mode (about {n} characters max). Shorten it and try again.",stDemo:"Study Mode is not available in demo mode.",stBusy:"Preparing study material…",
  stQuizS:"Set up the practice, then tap Create Practice. Questions are based on the material or question you entered.",stQType:"Practice type",stQCount:"Number of questions",stMake:"Create Practice",qt_mc:"Multiple choice",qt_short:"Short answer",qt_essay:"Essay",stKey:"Answer key & discussion",stRegen:"Regenerate",stClose:"Close",
- ssT:"Study Statistics",ssSolved:"Solved",ssDays:"Active days",ssPrac:"Practice sets",ssByType:"By question type",ssWeek:"Last 7 days",ssEmpty:"No data yet. Solve questions in AI Solver to see your statistics.",ssNote:"Subjects are not recorded in history, so questions are grouped by type."}};
+ ssT:"Study Statistics",ssSolved:"Solved",ssDays:"Active days",ssPrac:"Practice sets",ssByType:"By question type",ssWeek:"Last 7 days",ssEmpty:"No data yet. Solve questions in AI Solver to see your statistics.",ssNote:"Subjects are not recorded in history, so questions are grouped by type.",
+ gfaT:"Google Forms Assistant",gfaSub:"Analyze questions from a Google Forms HTML file",gfaS:"Upload one Google Forms HTML file, then tap Analyze to read its structure. Pick a class, review the summary, then confirm before the AI answers. You should still check the results.",gfaGo:"Analyze",gfaBusy:"Analyzing form…",gfaClr:"Clear",gfaDemo:"Google Forms Assistant is not available in demo mode.",
+ gfaLim:"One HTML file per form (max 4 MB). The structure is read without AI; the AI is only used after you pick a class and confirm. Images are only analyzed if they could be fetched from the form.",
+ gfaRes:"Analysis result",gfaDet:"Detected",gfaRead:"Read",gfaAnswered:"Answered",gfaFailed:"Failed",gfaSkip:"Identity/other fields skipped: {n}",gfaRev:"{n} answers are marked Needs checking.",gfaPartial:"Some questions could not be read or answered. Please check the flagged ones yourself.",
+ gfaAns:"Answer",gfaCheck:"Needs checking",gfaImg:"Image analyzed",gfaUnread:"Could not be read. Check manually; no answer was guessed.",gfaFailItem:"Could not be answered. Try analyzing again.",gfaCopyTitle:"Google Forms Assistant — Analysis Result",gfaPickF:"Choose HTML file",gfaChgF:"Change file",gfaFileNone:"No file selected.",gfaNoFile:"Choose an HTML file first.",gfaBadFile:"The file must be HTML (.html or .htm).",gfaBig:"The file is too large (max 4 MB).",gfaNoData:"No Google Forms structure was found in this file. Save the form page as HTML (not MHTML or PDF) and upload it again.",gfaReadErr:"The file could not be read. Try choosing it again.",gfaBusyA:"Reading form structure…",gfaAn:"Form structure",gfaQ:"Questions",gfaSec:"Sections",gfaCls:"Classes",gfaClsFound:"Class choices found",gfaSecs:"Section list",gfaSecN:"Part {n}",gfaPickBtn:"Choose class",gfaPickT:"Choose class",gfaPickS:"Class choices come from the question “{x}” in the form. Uncertain classes cannot be selected.",gfaChgC:"Change class",gfaStSure:"Confirmed",gfaStMatch:"Title match",gfaStNo:"Uncertain",gfaNQ:"{n} questions",gfaPrev:"Question preview",gfaPrevS:"Review this summary. The AI is only called after you tap Start answering.",gfaConf:"Start answering",gfaMore:"Show all ({n})",gfaLess:"Collapse",gfaCond:"Conditional",gfaImgs:"Images",gfaOver:"Only the first {n} questions are analyzed; the rest are marked as not analyzed."}};
 
 /* ============ Storage & state ============ */
 const store={
@@ -295,7 +312,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const defMode=()=>S.fmt==="short"?"short":(S.det==="norm"?"explain":S.det);
 ui.mode=defMode();
 
-const P={x:"M6 6l12 12M18 6L6 18",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",mark:"M6 4h12v17l-6-4-6 4z",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z",sun:"M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",moon:"M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",tr:"M4 5h8M8 3v2M5.5 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6.5 8M13 20l4-9 4 9M14.5 17h5",swap:"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",check:"M5 12l5 5 9-10",chev:"M6 9l6 6 6-6",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"};
+const P={x:"M6 6l12 12M18 6L6 18",home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",clock:"M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",mark:"M6 4h12v17l-6-4-6 4z",gear:"M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z",sun:"M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",moon:"M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",copy:"M9 9h11v11H9zM5 15H4V4h11v1",trash:"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",tr:"M4 5h8M8 3v2M5.5 5c.5 3 2.5 5.5 5 7M11 5c-.5 3-3 6-6.5 8M13 20l4-9 4 9M14.5 17h5",swap:"M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",form:"M7 3h8l4 4v14H7zM15 3v4h4M9.5 12.5l1.5 1.5 3-3M9.5 17.5h6",up:"M12 16V4M7 9l5-5 5 5M5 20h14",check:"M5 12l5 5 9-10",chev:"M6 9l6 6 6-6",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 
 /* ============ Layer AI (terpisah dari UI) ============ */
@@ -424,7 +441,7 @@ function chips(el,items,cur,fn){
   el.onclick=e=>{const b=e.target.closest("[data-k]");if(b)fn(b.dataset.k)};
 }
 function renderMenu(){
-  const d=[["tr","tr",t("trT"),t("trSub"),"tr wide"],["dash","home",t("dash"),t("dashSub")],["hist","clock",t("hist"),history.length],["saved","mark",t("saved"),savedList.length],["set","gear",t("set"),t("setSub")]];
+  const d=[["tr","tr",t("trT"),t("trSub"),"tr wide"],["gfa","form",t("gfaT"),t("gfaSub"),"tr wide"],["dash","home",t("dash"),t("dashSub")],["hist","clock",t("hist"),history.length],["saved","mark",t("saved"),savedList.length],["set","gear",t("set"),t("setSub")]];
   $("#menu").innerHTML=d.map(([k,i,l,v,c])=>`<button class="mb ${c||""}" data-sheet="${k}"><span class="ico">${ic(i)}</span><b>${l}</b>${typeof v==="number"?`<span class="badge">${v}</span>`:`<span class="mut">${v}</span>`}</button>`).join("");
 }
 function renderStatic(){
@@ -434,7 +451,7 @@ function renderStatic(){
   $("#ex").textContent=t("ex");$("#clr").textContent=t("clr");$("#go").textContent=t("go");
   $("#thBtn").setAttribute("aria-label",t("theme"));
   $("#stMain").textContent=aiText();$("#stSet").textContent=aiLabel();$("#verTx").textContent=VERSION;
-  renderMenu();renderSolverChips();renderSettings();renderTr();renderStudyBar();
+  renderMenu();renderSolverChips();renderSettings();renderTr();renderGfa();renderStudyBar();
 }
 function renderSolverChips(){
   const tp=["auto","mc","mcx","tf","short","essay","match","math","gen"].map(k=>[k,t("t_"+k)]);
@@ -563,6 +580,182 @@ $("#trGo").onclick=async()=>{
     trs.err=e&&e.name==="AbortError"?t("errTimeout"):(e instanceof TypeError?t("errNet"):e.message);
   }finally{clearTimeout(to);trs.busy=false;renderTr()}
 };
+
+/* ============ Google Forms Assistant (popup mandiri; file HTML -> analisis struktur tanpa AI -> pilih kelas -> konfirmasi -> AI menjawab) ============ */
+const GFA_MAX_FILE=4*1024*1024,GFA_MAX_SNIP=1800*1024,GFA_LIMIT=60; // GFA_LIMIT sama dengan GFA_MAX_QUESTIONS di Worker
+const G={id:0,busy:false,step:"",res:null,err:"",ctrl:null,file:null,an:null,gi:-1,all:false}; // file = handle File (isi HTML TIDAK disimpan); an = hasil analisis struktur ringkas
+const gfaOk=it=>it.status==="answered"||it.status==="unsure";
+const gclip=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+const gfaSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+// Hanya potongan skrip data form yang dikirim ke Worker (bukan seluruh HTML), supaya ringan di perangkat Android
+function gfaSnip(txt){const m=/FB_PUBLIC_LOAD_DATA_\s*=\s*\[/.exec(txt);if(!m)return "";const e=txt.indexOf("<\/script>",m.index);return e<0?"":txt.slice(m.index,e+9)}
+function gfaPlain(r){
+  const L=[t("gfaCopyTitle"),""],lbl=t("gfaAns")+": ",pad="   ";
+  r.items.forEach(it=>{
+    L.push(it.n+". "+it.short);
+    if(!gfaOk(it)){L.push(pad+lbl+t(it.status==="unreadable"?"gfaUnread":"gfaFailItem"))}
+    else{
+      if(it.steps.length){L.push(pad+t("steps")+":");it.steps.forEach((s,j)=>L.push(pad+(j+1)+". "+String(s).replace(/\n/g,"\n"+pad+"   ")))}
+      const a=String(it.answer).split("\n");
+      L.push(pad+lbl+a[0]+(it.status==="unsure"?" ["+t("gfaCheck")+"]":""));
+      a.slice(1).forEach(x=>L.push(x.trim()?pad+" ".repeat(lbl.length)+x:""));
+    }
+    L.push("");
+  });
+  return L.join("\n").trim();
+}
+function gfaResHtml(r){
+  const s=r.summary;
+  const tiles=[[s.detected,t("gfaDet")],[s.read,t("gfaRead")],[s.answered,t("gfaAnswered")],[s.failed,t("gfaFailed")]];
+  let h=`<div class="card"><div class="qh"><span class="badge">${t("gfaRes")}</span>${r.title?`<span class="badge w">${esc(r.title)}</span>`:""}</div>
+  <div class="s3" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${tiles.map(([v,l])=>`<div><div class="big">${v}</div><div class="mut">${l}</div></div>`).join("")}</div>
+  ${s.skipped?`<p class="mut" style="margin-top:10px">${esc(t("gfaSkip").replace("{n}",s.skipped))}</p>`:""}
+  ${s.review?`<p class="mut" style="margin-top:6px">${esc(t("gfaRev").replace("{n}",s.review))}</p>`:""}
+  ${s.failed?`<div class="note">${t("gfaPartial")}</div>`:""}
+  <div class="row" style="margin-top:12px"><button class="btn sm" id="gfaCp">${ic("copy")}${t("cpAll")}</button></div></div>`;
+  h+=r.items.map(it=>{
+    const ok=gfaOk(it);
+    return `<div class="card"><div class="qh"><span class="badge">${it.n}</span><span class="badge w">${esc(t("t_"+it.type))}</span>${it.status==="unsure"?`<span class="badge w">${t("gfaCheck")}</span>`:""}${ok&&it.images&&it.images.loaded>0?`<span class="badge w">${t("gfaImg")}</span>`:""}</div>
+    <div class="qq">${esc(it.short)}</div>
+    ${ok?`<div class="ans"><div class="k">${t("gfaAns")}</div><div class="v pw" dir="auto">${esc(it.answer)}</div></div>`:`<div class="err" role="alert">${t(it.status==="unreadable"?"gfaUnread":"gfaFailItem")}</div>`}
+    ${ok&&it.steps.length?`<div class="exp"><div class="k">${t("steps")}</div><ol>${it.steps.map(x=>`<li class="pw">${esc(x)}</li>`).join("")}</ol></div>`:""}
+    ${it.note?`<div class="note pw">${esc(it.note)}</div>`:""}</div>`;
+  }).join("");
+  return h;
+}
+// Ringkasan hasil analisis struktur: judul, kelas yang ditemukan, section, jumlah soal
+function gfaAnCard(){
+  const a=G.an,g=G.gi>=0?a.groups[G.gi]:null;
+  const secs=a.sections.map((s,i)=>({t:s.t,n:s.n,i})).filter(s=>s.n>0);
+  const tiles=[[a.total,t("gfaQ")],[secs.length,t("gfaSec")],[a.hasClass?a.groups.length:0,t("gfaCls")]];
+  let h=`<div class="card"><div class="qh"><span class="badge">${t("gfaAn")}</span>${a.title?`<span class="badge w">${esc(a.title)}</span>`:""}</div>
+  <div class="s3">${tiles.map(([v,l])=>`<div><div class="big">${v}</div><div class="mut">${l}</div></div>`).join("")}</div>`;
+  if(a.hasClass)h+=`<div class="mut" style="margin:12px 0 6px">${t("gfaClsFound")}</div><div class="chips">${a.groups.slice(0,40).map(x=>`<span class="badge w">${esc(x.label)}</span>`).join("")}</div>`;
+  if(a.skipped)h+=`<p class="mut" style="margin-top:10px">${esc(t("gfaSkip").replace("{n}",a.skipped))}</p>`;
+  a.warnings.forEach(w=>{h+=`<div class="note pw">${esc(w)}</div>`});
+  h+=`<details class="exp"><summary>${t("gfaSecs")} (${secs.length})</summary>${secs.slice(0,40).map(s=>`<div class="kv"><span style="min-width:0;overflow-wrap:anywhere">${esc(s.t||t("gfaSecN").replace("{n}",s.i+1))}</span><span class="mut">${s.n}</span></div>`).join("")}</details>`;
+  if(a.hasClass)h+=`<div class="row" style="margin-top:12px"><button class="btn sm" id="gfaPk">${g?esc(t("gfaChgC")+" · "+g.label):t("gfaPickBtn")}</button></div>`;
+  return h+"</div>";
+}
+// Ringkasan + pratinjau soal untuk kelas terpilih; AI baru dipanggil setelah tombol konfirmasi
+function gfaPrevCard(){
+  const a=G.an,g=a.groups[G.gi],qs=g.qs.map(i=>a.questions[i]),cs=new Set(g.cond);
+  const nImg=qs.reduce((s,q)=>s+(q.own?q.own.length:0)+(q.inferred?q.inferred.length:0),0);
+  const tiles=[[qs.length,t("gfaQ")],[new Set(qs.map(q=>q.sec)).size,t("gfaSec")],[nImg,t("gfaImgs")]];
+  const lim=G.all?qs.length:5;
+  let h=`<div class="card"><div class="qh"><span class="badge">${t("gfaPrev")}</span>${g.label?`<span class="badge w">${esc(g.label)}</span>`:""}</div>
+  <div class="s3">${tiles.map(([v,l])=>`<div><div class="big">${v}</div><div class="mut">${l}</div></div>`).join("")}</div>`;
+  g.notes.forEach(n=>{h+=`<div class="note pw">${esc(n)}</div>`});
+  if(qs.length>GFA_LIMIT)h+=`<div class="note">${esc(t("gfaOver").replace("{n}",GFA_LIMIT))}</div>`;
+  h+=`<div style="margin-top:10px">${qs.slice(0,lim).map((q,i)=>`<div class="kv"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${i+1}. ${esc(gclip(q.title||"…",110))}${cs.has(g.qs[i])?` <span class="badge w">${t("gfaCond")}</span>`:""}</span><span class="badge w" style="flex:none;align-self:flex-start">${esc(t("t_"+q.ty))}</span></div>`).join("")}</div>`;
+  if(qs.length>5)h+=`<button class="btn sm" id="gfaMore" style="margin-top:8px">${G.all?t("gfaLess"):t("gfaMore").replace("{n}",qs.length)}</button>`;
+  h+=`<p class="mut" style="margin-top:10px">${t("gfaPrevS")}</p><div class="row" style="margin-top:10px">${a.hasClass?`<button class="btn sm" id="gfaChg">${t("gfaChgC")}</button>`:""}<button class="btn p" id="gfaConf" style="flex:2">${t("gfaConf")}</button></div></div>`;
+  return h;
+}
+function renderGfa(){
+  const go=$("#gfaGo");if(!go)return;
+  go.disabled=G.busy||!G.file;go.textContent=G.busy&&G.step==="an"?t("gfaBusyA"):t("gfaGo");
+  $("#gfaClr").textContent=t("gfaClr");
+  const pf=$("#gfaPickF");pf.disabled=G.busy;pf.innerHTML=ic("up")+t(G.file?"gfaChgF":"gfaPickF");
+  $("#gfaFn").textContent=G.file?G.file.name+" · "+gfaSz(G.file.size):t("gfaFileNone");
+  $("#gfaErr").innerHTML=G.err?`<div class="err" role="alert">${esc(G.err)}</div>`:"";
+  renderGcls();
+  const o=$("#gfaOut");
+  if(G.busy){o.innerHTML=`<div class="ld"><div class="sp"></div><b>${t(G.step==="an"?"gfaBusyA":"gfaBusy")}</b></div>`;return}
+  let h="";
+  if(G.an)h+=gfaAnCard();
+  if(G.res)h+=gfaResHtml(G.res);else if(G.an&&G.gi>=0)h+=gfaPrevCard();
+  o.innerHTML=h;
+}
+// Popup pemilih kelas: pilihan berasal dari pertanyaan pemilih kelas pada formulir; yang tidak pasti tidak bisa dipilih
+function renderGcls(){
+  const a=G.an,el=$("#gclsList");if(!el)return;
+  if(!a||!a.hasClass){el.innerHTML="";return}
+  $("#gclsS").textContent=t("gfaPickS").replace("{x}",a.selector||"");
+  el.innerHTML=a.groups.map((g,i)=>{
+    const ok=g.status!=="uncertain"&&g.qs.length>0,st=g.status==="sure"?"gfaStSure":g.status==="match"?"gfaStMatch":"gfaStNo";
+    return `<button class="lgi${i===G.gi?" on":""}" data-gc="${i}"${ok?"":" disabled"}><span><b>${esc(g.label)}</b><span class="mut"> · ${esc(t(st))}${ok?" · "+t("gfaNQ").replace("{n}",g.qs.length):""}</span>${!ok&&g.notes.length?`<span class="mut" style="display:block;font-size:12px">${esc(g.notes[0])}</span>`:""}</span>${i===G.gi?ic("check"):""}</button>`;
+  }).join("");
+}
+function gfaOpenPick(){if(G.busy||!G.an||!G.an.hasClass)return;renderGcls();openSheet("sh-gcls")}
+function gfaReset(keepFile){G.res=null;G.an=null;G.gi=-1;G.all=false;G.err="";if(!keepFile){G.file=null;$("#gfaFile").value=""}}
+function gfaCancel(){G.id++;if(G.ctrl){try{G.ctrl.abort()}catch(e){}G.ctrl=null}if(G.busy){G.busy=false;renderGfa()}}
+async function gfaPost(body,ms){ // satu pintu request ke Worker; mengembalikan JSON atau melempar Error berpesan
+  const ctrl=new AbortController();G.ctrl=ctrl;
+  const to=setTimeout(()=>{ctrl.timedOut=true;ctrl.abort()},ms);
+  try{
+    const res=await fetch(GFA_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctrl.signal});
+    let d=null;try{d=await res.json()}catch(e){}
+    if(!res.ok)throw new Error((d&&d.message)||t("errHttp")+" ("+res.status+")");
+    return d;
+  }catch(e){
+    if(ctrl.signal.aborted&&!ctrl.timedOut)throw e; // dibatalkan karena popup ditutup
+    throw ctrl.timedOut?new Error(t("errTimeout")):(e instanceof TypeError?new Error(t("errNet")):e);
+  }finally{clearTimeout(to);if(G.ctrl===ctrl)G.ctrl=null}
+}
+$("#gfaOut").onclick=e=>{
+  if(e.target.closest("#gfaCp")&&G.res)return copyText(gfaPlain(G.res));
+  if(e.target.closest("#gfaPk")||e.target.closest("#gfaChg"))return gfaOpenPick();
+  if(e.target.closest("#gfaMore")){G.all=!G.all;return renderGfa()}
+  if(e.target.closest("#gfaConf"))return gfaAnswer();
+};
+$("#gclsList").onclick=e=>{
+  const b=e.target.closest("[data-gc]");if(!b||b.disabled||G.busy)return;
+  G.gi=+b.dataset.gc;G.res=null;G.all=false;G.err="";closeSheet("sh-gcls");renderGfa();
+};
+$("#gfaPickF").onclick=()=>{if(!G.busy)$("#gfaFile").click()};
+$("#gfaFile").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  gfaReset(true);G.file=null;
+  if(!/\.html?$/i.test(f.name)&&!/html/i.test(f.type)){G.err=t("gfaBadFile");e.target.value=""}
+  else if(f.size>GFA_MAX_FILE){G.err=t("gfaBig");e.target.value=""}
+  else G.file=f;
+  renderGfa();
+};
+$("#gfaClr").onclick=()=>{if(G.busy)return;gfaReset(false);renderGfa()};
+// Langkah 1: baca struktur (TANPA AI)
+$("#gfaGo").onclick=async()=>{
+  if(G.busy)return;
+  if(!G.file){G.err=t("gfaNoFile");renderGfa();return}
+  G.err="";G.res=null;G.an=null;G.gi=-1;G.all=false;G.busy=true;G.step="an";renderGfa();
+  const id=++G.id;
+  try{
+    if(DEMO_MODE)throw new Error(t("gfaDemo"));
+    if(!apiConfigured())throw new Error(t("errCfg"));
+    let txt;try{txt=await G.file.text()}catch(e){throw new Error(t("gfaReadErr"))}
+    let snip=gfaSnip(txt);txt=null; // lepaskan salinan HTML besar secepatnya
+    if(!snip)throw new Error(t("gfaNoData"));
+    if(snip.length>GFA_MAX_SNIP)throw new Error(t("gfaBig"));
+    const d=await gfaPost({phase:"analyze",html:snip,lang:S.lang},40000);snip=null;
+    if(G.id!==id)return; // popup ditutup / operasi lain sudah dimulai
+    if(!d||d.ok!==true||d.phase!=="analyze"||!Array.isArray(d.groups)||!Array.isArray(d.questions)||!Array.isArray(d.sections))throw new Error(t("errBad"));
+    G.an=d;G.gi=d.hasClass?-1:0;
+    if(d.hasClass&&stack.includes("sh-gfa")){G.busy=false;gfaOpenPick()}
+  }catch(e){
+    if(G.id!==id||(e&&e.name==="AbortError"))return; // dibatalkan (popup ditutup)
+    G.err=e.message;
+  }finally{if(G.id===id){G.busy=false;renderGfa()}}
+};
+// Langkah 2: setelah kelas dipilih dan dikonfirmasi, hanya soal kelas itu yang dikirim ke AI
+async function gfaAnswer(){
+  if(G.busy||!G.an||G.gi<0)return;
+  const a=G.an,g=a.groups[G.gi];if(!g||!g.qs.length)return;
+  const qs=g.qs.map(i=>a.questions[i]),cx={};
+  qs.forEach(q=>{if(q.ctx&&a.ctxs[q.ctx])cx[q.ctx]=a.ctxs[q.ctx]});
+  G.err="";G.res=null;G.busy=true;G.step="ans";renderGfa();
+  const id=++G.id;
+  try{
+    if(DEMO_MODE)throw new Error(t("gfaDemo"));
+    if(!apiConfigured())throw new Error(t("errCfg"));
+    const d=await gfaPost({phase:"answer",lang:S.lang,title:a.title,skipped:a.skipped,questions:qs,ctxs:cx},150000);
+    if(G.id!==id)return;
+    if(!d||d.ok!==true||!Array.isArray(d.items)||!d.summary)throw new Error(t("errBad"));
+    G.res=d;
+  }catch(e){
+    if(G.id!==id||(e&&e.name==="AbortError"))return; // dibatalkan (popup ditutup)
+    G.err=e.message;
+  }finally{if(G.id===id){G.busy=false;renderGfa()}}
+}
 
 /* ============ Study Mode & Study Statistics (lokal; memakai endpoint /api/solve yang sudah ada, Worker tidak diubah) ============ */
 const STUDY_MAX_Q=6000; // sama dengan MAX_QUESTION_CHARS di Worker
@@ -708,15 +901,17 @@ function renderStats(){
 }
 
 /* ============ Navigasi & analisis ============ */
-const stack=[];
+const stack=[];let lockY=0;
 function openSheet(id){
   if(stack.includes(id))return;
-  if(id==="sh-tr")renderTr();if(id==="sh-dash")renderDash();if(id==="sh-hist"){renderList("h");renderStats()}if(id==="sh-saved")renderList("s");
+  if(id==="sh-tr")renderTr();if(id==="sh-gfa")renderGfa();if(id==="sh-dash")renderDash();if(id==="sh-hist"){renderList("h");renderStats()}if(id==="sh-saved")renderList("s");
+  if(!stack.length)lockY=window.scrollY||0;
   stack.push(id);document.getElementById(id).classList.add("on");document.body.classList.add("lock");
 }
 function closeSheet(id){
   const i=stack.indexOf(id);if(i<0)return;stack.splice(i,1);
-  document.getElementById(id).classList.remove("on");if(!stack.length)document.body.classList.remove("lock");
+  document.getElementById(id).classList.remove("on");if(!stack.length){document.body.classList.remove("lock");window.scrollTo(0,lockY)}
+  if(id==="sh-gfa")gfaCancel(); // menutup popup = membatalkan permintaan yang belum selesai
   if(id==="sh-study")studyCancel(); // menutup sheet = membatalkan permintaan AI yang belum selesai
 }
 function closeTop(){if(stack.length)closeSheet(stack[stack.length-1])}
