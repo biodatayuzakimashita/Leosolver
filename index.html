@@ -583,16 +583,20 @@ $("#trGo").onclick=async()=>{
 
 /* ============ Google Forms Assistant (popup mandiri; file HTML -> analisis struktur tanpa AI -> pilih kelas -> konfirmasi -> AI menjawab) ============ */
 const GFA_MAX_FILE=4*1024*1024,GFA_MAX_SNIP=1800*1024,GFA_LIMIT=60; // GFA_LIMIT sama dengan GFA_MAX_QUESTIONS di Worker
-const G={id:0,busy:false,step:"",res:null,err:"",ctrl:null,file:null,an:null,gi:-1,all:false}; // file = handle File (isi HTML TIDAK disimpan); an = hasil analisis struktur ringkas
+const G={id:0,busy:false,step:"",res:null,qt:null,err:"",ctrl:null,file:null,an:null,gi:-1,all:false}; // file = handle File (isi HTML TIDAK disimpan); an = hasil analisis struktur ringkas
 const gfaOk=it=>it.status==="answered"||it.status==="unsure";
 const gclip=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+// Tampilan hasil GFA saja: maksimal 5 kata pertama dari pertanyaan asli (spasi dirapikan dulu). Hanya untuk tampilan, bukan ID/kunci pencocokan.
+const gfaFive=s=>String(s==null?"":s).split(/\s+/).filter(Boolean).slice(0,5).join(" ");
+// Teks pertanyaan asli dicari lewat ID soal (G.qt); label pendek dari Worker hanya cadangan bila soal asli tidak ada
+const gfaQText=it=>gfaFive(G.qt&&Object.prototype.hasOwnProperty.call(G.qt,it.id)?G.qt[it.id]:it.short);
 const gfaSz=b=>b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 // Hanya potongan skrip data form yang dikirim ke Worker (bukan seluruh HTML), supaya ringan di perangkat Android
 function gfaSnip(txt){const m=/FB_PUBLIC_LOAD_DATA_\s*=\s*\[/.exec(txt);if(!m)return "";const e=txt.indexOf("<\/script>",m.index);return e<0?"":txt.slice(m.index,e+9)}
 function gfaPlain(r){
   const L=[t("gfaCopyTitle"),""],lbl=t("gfaAns")+": ",pad="   ";
   r.items.forEach(it=>{
-    L.push(it.n+". "+it.short);
+    L.push(it.n+". "+gfaQText(it));
     if(!gfaOk(it)){L.push(pad+lbl+t(it.status==="unreadable"?"gfaUnread":"gfaFailItem"))}
     else{
       if(it.steps.length){L.push(pad+t("steps")+":");it.steps.forEach((s,j)=>L.push(pad+(j+1)+". "+String(s).replace(/\n/g,"\n"+pad+"   ")))}
@@ -616,7 +620,7 @@ function gfaResHtml(r){
   h+=r.items.map(it=>{
     const ok=gfaOk(it);
     return `<div class="card"><div class="qh"><span class="badge">${it.n}</span><span class="badge w">${esc(t("t_"+it.type))}</span>${it.status==="unsure"?`<span class="badge w">${t("gfaCheck")}</span>`:""}${ok&&it.images&&it.images.loaded>0?`<span class="badge w">${t("gfaImg")}</span>`:""}</div>
-    <div class="qq">${esc(it.short)}</div>
+    <div class="qq">${esc(gfaQText(it))}</div>
     ${ok?`<div class="ans"><div class="k">${t("gfaAns")}</div><div class="v pw" dir="auto">${esc(it.answer)}</div></div>`:`<div class="err" role="alert">${t(it.status==="unreadable"?"gfaUnread":"gfaFailItem")}</div>`}
     ${ok&&it.steps.length?`<div class="exp"><div class="k">${t("steps")}</div><ol>${it.steps.map(x=>`<li class="pw">${esc(x)}</li>`).join("")}</ol></div>`:""}
     ${it.note?`<div class="note pw">${esc(it.note)}</div>`:""}</div>`;
@@ -678,7 +682,7 @@ function renderGcls(){
   }).join("");
 }
 function gfaOpenPick(){if(G.busy||!G.an||!G.an.hasClass)return;renderGcls();openSheet("sh-gcls")}
-function gfaReset(keepFile){G.res=null;G.an=null;G.gi=-1;G.all=false;G.err="";if(!keepFile){G.file=null;$("#gfaFile").value=""}}
+function gfaReset(keepFile){G.res=null;G.qt=null;G.an=null;G.gi=-1;G.all=false;G.err="";if(!keepFile){G.file=null;$("#gfaFile").value=""}}
 function gfaCancel(){G.id++;if(G.ctrl){try{G.ctrl.abort()}catch(e){}G.ctrl=null}if(G.busy){G.busy=false;renderGfa()}}
 async function gfaPost(body,ms){ // satu pintu request ke Worker; mengembalikan JSON atau melempar Error berpesan
   const ctrl=new AbortController();G.ctrl=ctrl;
@@ -750,7 +754,8 @@ async function gfaAnswer(){
     const d=await gfaPost({phase:"answer",lang:S.lang,title:a.title,skipped:a.skipped,questions:qs,ctxs:cx},150000);
     if(G.id!==id)return;
     if(!d||d.ok!==true||!Array.isArray(d.items)||!d.summary)throw new Error(t("errBad"));
-    G.res=d;
+    const qt={};qs.forEach(q=>{qt[q.id]=q.title}); // ID soal -> teks pertanyaan asli (hanya untuk tampilan)
+    G.qt=qt;G.res=d;
   }catch(e){
     if(G.id!==id||(e&&e.name==="AbortError"))return; // dibatalkan (popup ditutup)
     G.err=e.message;
