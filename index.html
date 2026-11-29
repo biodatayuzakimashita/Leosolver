@@ -496,7 +496,7 @@ function renderResult(){
   const isSaved=savedList.some(s=>s.id===rec.id), m=rec.mode;
   const cards=rec.results.map((r,i)=>`<div class="card"><div class="qh"><span class="badge">${rec.results.length>1?t("q")+" "+(i+1):t("q")}</span><span class="badge w">${t("t_"+r.type)}</span></div>
   <div class="qq">${esc(r.question)}</div>
-  <div class="ans"><div class="k">${r.correct?t("correct")+": "+r.correct:t("ans")}</div><div class="v pw" dir="${r.lang==='ar'?'rtl':'ltr'}">${esc(r.answer)}</div></div>
+  <div class="ans"><div class="k">${r.correct?t("correct")+": "+r.correct:t("ans")}</div><div class="v pw" dir="${r.lang==='ar'?'rtl':'ltr'}"${r.lang==='ar'?' lang="ar"':''}>${esc(r.answer)}</div></div>
   ${m!=="short"&&m!=="steps"?`<div class="exp"><div class="k">${t("expl")}</div><div class="pw">${esc(r.explanation)}</div></div>`:""}
   ${m==="steps"||m==="deep"?`<div class="exp"><div class="k">${t("steps")}</div><ol>${r.steps.map(s=>`<li class="pw">${esc(s)}</li>`).join("")}</ol></div>`:""}
   <div class="mut" style="margin-top:10px">${t("conf")}: ${r.confidence}%</div><div class="meter"><i style="width:${r.confidence}%"></i></div>
@@ -805,7 +805,7 @@ function studyStart(kind,src){
 async function studyRequest(q,kind,alang,ctrl){
   if(DEMO_MODE)throw new Error(t("stDemo"));
   if(!apiConfigured())throw new Error(t("errCfg"));
-  const o={mode:kind==="quiz"?"deep":"explain",alang,type:"gen",ulang:S.lang};
+  const o={mode:kind==="quiz"?"deep":"explain",alang,type:"gen",ulang:S.lang,study:true}; // study: Worker mempertahankan aturan bahasa Study Mode
   for(let attempt=0;attempt<2;attempt++){
     const to=setTimeout(()=>{ctrl.timedOut=true;ctrl.abort()},40000);
     let res;
